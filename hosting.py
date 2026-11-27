@@ -26,7 +26,8 @@ API = 'https://aion2.exchange/api'
 SITE_URL = 'https://daevaforge.com'
 UA = {'User-Agent': 'DaevaForge/0.2 (+https://daevaforge.com; mawreez@daevaforge.com) hourly price snapshot'}
 GAP = 4.0          # seconds between servers in the hourly run (about 12 minutes for 106 servers)
-BUDGET = 20 * 60   # stop fetching after this; the rest keep their last published prices, so a slow hour still deploys
+PAGE_GAP = 1.0     # seconds between the pages of one server's answer
+BUDGET = 35 * 60   # stop fetching after this; the rest keep their last published prices, so a slow hour still deploys
 SPEED_GAP = 0.5    # seconds between item requests in the daily sale-speed run
 INDEXNOW_KEY = 'b34f89a544390568f2f0177559c9fc92'  # not a secret: the engines check it against /<key>.txt on the site
 SANE_SHARE = 0.5  # a server answering with fewer than half the prices of its last run keeps the last run's
@@ -394,8 +395,17 @@ def indexnow():
 
 
 def market(server_id, keys, tries=5):
-    items = get(f'{API}/items?server={server_id}&limit=1000', tries=tries, timeout=30)['items']
-    return [m for m in items if str(m['item_key']) in keys]
+    """Our items on a server's market. The API answers at most 1000 at a time (sorted by name), and the market has
+    more than that since late November 2026: without the later pages, names from about W onwards go missing."""
+    items, offset = {}, 0
+    while True:
+        res = get(f'{API}/items?server={server_id}&limit=1000&offset={offset}', tries=tries, timeout=30)
+        before = len(items)
+        items.update((m['item_key'], m) for m in res['items'])
+        offset += len(res['items'])
+        if offset >= res.get('total', 0) or len(items) == before:   # done (or the server ignored the offset)
+            return [m for m in items.values() if str(m['item_key']) in keys]
+        time.sleep(PAGE_GAP)
 
 
 def published(path):
@@ -562,8 +572,12 @@ def prices():
                 done.append(sid); kept.append(sid); caps.append(last.get('captured'))
             continue
         captured = max((m['captured_at'] for m in items if m.get('captured_at')), default=None)
-        data = {'server': sid, 'fetched': now(), 'captured': captured,
-                'prices': {str(m['item_key']): [m['price'], m['listings'], m['last_price'], m['last_seen_at']] for m in items}}
+        got = {str(m['item_key']): [m['price'], m['listings'], m['last_price'], m['last_seen_at']] for m in items}
+        # an item missing from this answer altogether keeps the last price we saw, shown as "last ask"
+        for k, v in (last['prices'] if last else {}).items():
+            if k in keys and k not in got and v[2] is not None:
+                got[k] = [None, 0, v[2], v[3]]
+        data = {'server': sid, 'fetched': now(), 'captured': captured, 'prices': got}
         (out / f'{sid}.json').write_text(json.dumps(data, separators=(',', ':')), encoding='utf8')
         done.append(sid); caps.append(captured)
     have_speeds = sorted(int(f.stem) for f in (DIST / 'speeds').glob('*.json'))

@@ -31,6 +31,20 @@ def get(url, as_json=True, tries=5):
             time.sleep(5 * (n + 1))
 
 
+def market_items(server_id, tries=5, pause=1.0):
+    """Every item on a server's market. The API answers at most 1000 at a time (sorted by name), and the market has
+    more than that since late November 2026: without the later pages, names from about W onwards go missing."""
+    items, offset = {}, 0
+    while True:
+        res = get(f'https://aion2.exchange/api/items?server={server_id}&limit=1000&offset={offset}', tries=tries)
+        before = len(items)
+        items.update((m['item_key'], m) for m in res['items'])
+        offset += len(res['items'])
+        if offset >= res.get('total', 0) or len(items) == before:   # done (or the server ignored the offset)
+            return list(items.values())
+        time.sleep(pause)
+
+
 def refresh_recipes():
     """aion2hub embeds the recipe set as a JSON.parse('...') literal in one calculator chunk."""
     import subprocess
@@ -179,7 +193,7 @@ def main():
 
     servers = get('https://aion2.exchange/api/servers')['servers']
     srv = next(s for s in servers if s['server_id'] == server_id)
-    market = get(f'https://aion2.exchange/api/items?server={server_id}&limit=1000')['items']
+    market = market_items(server_id)
     prices = {str(m['item_key']): [m['price'], m['listings'], m['last_price'], m['last_seen_at']]
               for m in market if str(m['item_key']) in item_out}
 

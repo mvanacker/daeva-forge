@@ -217,6 +217,7 @@ span.ownx{display:inline-block;cursor:default}
 .opt:hover{border-color:var(--line-2)}
 .opt b{font:600 13px var(--f-num);font-variant-numeric:tabular-nums;color:var(--ink)}
 .opt .sub{grid-column:1/-1;font-size:11px}
+.opt .sub .lastask{color:var(--warn)}
 .opt[aria-pressed="true"]{border-color:var(--accent);background:linear-gradient(90deg,var(--accent-soft),rgba(118,150,190,.08));color:#fff}
 .opt[aria-pressed="true"] b{color:#fff}
 .opt:disabled{display:none}
@@ -1237,7 +1238,7 @@ function treeRows(k, qty, depth, path, stack, ctx){
   const chosen = S.src[k] || (S.sourcing === 'buy' ? 'buy' : 'cheapest');
   const how = u.pick ? u.pick.how : null;
   const own = `<input class="manual" type="number" min="0" step="1" placeholder="your price" value="${S.manual[k] ?? ''}" data-manual="${k}" aria-label="Your price for ${esc(nm[0])}">`;
-  const buyLabel = !u.buy ? '' : u.buy.kind === 'ask' ? u.buy.list + ' sellers' : u.buy.kind === 'vendor' ? 'vendor' : u.buy.kind === 'manual' ? 'your price' : 'last ask';
+  const buyLabel = !u.buy ? '' : u.buy.kind === 'ask' ? u.buy.list + ' sellers' : u.buy.kind === 'vendor' ? 'vendor' : u.buy.kind === 'manual' ? 'your price' : '<span class="lastask">⚠ last ask</span>';
   const buyOpt = !u.buy ? `<span class="opt-own">${own}</span>`
     : u.buy.kind === 'manual' ? `<span class="opt-own">${own}<button type="button" class="chip" data-clear="${k}" aria-label="Clear your price for ${esc(nm[0])}">× clear</button></span>`
     : `<button type="button" class="opt" data-src="${k}" data-v="buy" aria-pressed="${how === 'buy'}"><span>Buy</span><b>${kina(u.buy.v)}</b><span class="sub">${buyLabel}</span></button>`;
