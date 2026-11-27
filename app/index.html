@@ -366,10 +366,13 @@ tr.sheet.conceal>td>*{animation:conceal .16s ease-in forwards}
     <fieldset>
       <legend>Market<span class="chip nudgechip" id="serverChip" hidden>set your server</span></legend>
       <div class="row" id="serverRow"></div>
-      <div class="mastery">
-        <label for="tax">Fees on sales (%)</label><input type="number" id="tax" min="0" max="50" step="0.5" value="12">
+      <div class="seg" role="group" aria-label="Where you sell" id="sellOn">
+        <button type="button" data-v="server" aria-pressed="true">Server market</button><button type="button" data-v="world" aria-pressed="false">World Market</button>
       </div>
-      <span class="hint">10% sales tax + 2% listing fee.</span>
+      <div class="mastery">
+        <label for="listings">Listings per sale</label><input type="number" id="listings" min="0" max="20" step="0.1" value="1">
+      </div>
+      <span class="hint" id="feeHint">Fees: 10% tax + 1 × 2% listing = 12%.</span>
     </fieldset>
     </div>
       </div>
@@ -505,7 +508,7 @@ tr.sheet.conceal>td>*{animation:conceal .16s ease-in forwards}
         <h3>Success, failure and Combo</h3>
         <p>Every attempt uses up its materials. A failure gives nothing; a success gives the item, or by chance its Combo upgrade, such as a Splendent version. Success chances come from NC's official probability tables at your mastery level, so the cost of an item includes the attempts that fail, on average.</p>
         <h3>Crafting for profit</h3>
-        <p>The <a href="/profit">crafting for profit</a> page ranks every recipe by expected profit per attempt, after the market's 10% sales tax and 2% listing fee. It also shows how fast each item sells and whether gear is worth one of your 10 sale slots, since gear doesn't stack. With "Plan with my Kina" on, it shows what a run of bad luck could cost and which crafts your Kina can ride out.</p>
+        <p>The <a href="/profit">crafting for profit</a> page ranks every recipe by expected profit per attempt, after sales tax and listing fees. It also shows how fast each item sells and whether gear is worth one of your 10 sale slots, since gear doesn't stack. With "Plan with my Kina" on, it shows what a run of bad luck could cost and which crafts your Kina can ride out.</p>
         <h3>Prices</h3>
         <p>Prices are the lowest current asks from Aion2Market; the top of the page shows how old they are. The calculator assumes the market buys everything you make at that price. Small markets move when you buy or sell, so check before crafting in bulk.</p>
       </div>
@@ -552,7 +555,10 @@ const store = {
 const S = {
   data:null, prices:{}, pricesAt:null, fetchedAt:null, server:null, hosted:null,
   mastery: Object.fromEntries(Object.entries(Object.assign({Blacksmithing:1,Tailoring:1,Jewelcrafting:1,Alchemy:1,Cooking:1}, store.get('mastery', {}))).map(([k, v]) => [k, Math.max(1, v)])),  // every profession starts at 1
-  tax: store.get('tax', 12), sourcing: store.get('sourcing','cheapest'), credit: store.get('credit', true),
+  // selling: World Market or the server's own, and how many times an item gets listed on average before it sells.
+  // 'tax' is the single fee percentage saved before this: kept as the same total
+  world: store.get('world', false), listings: store.get('listings', Math.max(0, Math.min(20, (store.get('tax', 12) - 10) / 2))),
+  sourcing: store.get('sourcing','cheapest'), credit: store.get('credit', true),
   groupPrice: store.get('groupPrice', false), groupDragon: store.get('groupDragon', false),
   useBudget: store.get('useBudget', true), budget: store.get('budget', 25e6), affordable: store.get('affordable', false),
   riskRank: store.get('riskRank', true), pwin: store.get('pwin', 90),
@@ -671,7 +677,9 @@ function sellPrice(k){
   if(p && p[2] != null) return {v:p[2], kind:'last', list:0, seen:p[3]};
   return null;
 }
-const net = v => v * (1 - S.tax/100);
+// fees as a share of the sale price: sales tax once, plus 2% for every time it's listed
+const salesTax = () => S.world ? 20 : 10, fees = () => Math.min(90, salesTax() + 2 * S.listings);
+const net = v => v * (1 - fees()/100);
 // Success tables: NC's official disclosure per recipe first, GameWith per product as fallback
 const tableOf = r => { const o = (S.data.official || {})[r.id]; if(o) return o; const t = S.data.rates[r.p]; return t && (t[race() === 'Light' ? 'light' : 'dark'] || t.both) };
 let FALLBACK = [];
@@ -1351,7 +1359,7 @@ function sheet(e){
         <dt class="total">Profit / attempt</dt><dd class="total ${e.ppa >= 0 ? 'gain' : 'loss'}">${kina(e.ppa)}</dd>
         <dt>Attempts per success</dt><dd>${s.p ? (1 / s.p).toFixed(2) : '–'}</dd>
         <dt>Cost per finished item</dt><dd>${e.cost != null && s.p ? kina(e.cost / (s.p * r.y)) : '–'}</dd>
-        <dt>Break-even sale price</dt><dd>${e.cost != null && s.p ? kina(e.cost / (s.p * r.y) / (1 - S.tax/100)) : '–'}</dd>
+        <dt>Break-even sale price</dt><dd>${e.cost != null && s.p ? kina(e.cost / (s.p * r.y) / (1 - fees()/100)) : '–'}</dd>
       </dl>
       ${expBlock(e)}
       ${saleBlock(e)}
@@ -1501,8 +1509,16 @@ function buildSettings(){
   masteryNudge();
   $('#prof').innerHTML = '<option value="">All professions</option>' + PROFS.map(p => `<option value="${p}"${S.prof === p ? ' selected' : ''}>${pl(p)}</option>`).join('');
   $('#prof').addEventListener('change', ev => { S.prof = ev.target.value; store.set('prof', S.prof); render() });
-  $('#tax').value = S.tax;
-  $('#tax').addEventListener('change', ev => { S.tax = Math.max(0, Math.min(50, +ev.target.value || 0)); store.set('tax', S.tax); render() });
+  const syncFees = () => {
+    document.querySelectorAll('#sellOn button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.v === 'world') === S.world));
+    const pct = v => +v.toFixed(2);
+    $('#listings').value = pct(S.listings);
+    $('#feeHint').textContent = `Fees: ${salesTax()}% tax + ${pct(S.listings)} × 2% listing = ${pct(fees())}%.`
+      + (S.world ? " Membership only, 10 listings a day. Prices shown are from your server's market." : '');
+  };
+  syncFees();
+  document.querySelectorAll('#sellOn button').forEach(b => b.addEventListener('click', () => { S.world = b.dataset.v === 'world'; store.set('world', S.world); syncFees(); render() }));
+  $('#listings').addEventListener('change', ev => { const v = ev.target.value; S.listings = v === '' ? 1 : Math.max(0, Math.min(20, +v || 0)); store.set('listings', S.listings); syncFees(); render() });
   // Kina plan
   const syncBudgetUI = () => {
     $('#affordable').disabled = $('#riskRank').disabled = $('#budget').disabled = $('#pwin').disabled = !S.useBudget;
