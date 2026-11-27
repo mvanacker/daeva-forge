@@ -34,7 +34,7 @@ SANE_SHARE = 0.5  # a server answering with fewer than half the prices of its la
 # Two pages, one app: the address picks the mode (app/index.html reads location.pathname)
 PAGES = {
     'single': {'file': 'index.html', 'path': '/', 'tagline': 'AION 2 crafting calculator',
-               'title': 'AION 2 Crafting Calculator with Market Prices – Daeva Forge (unofficial)',
+               'title': 'Daeva Forge: AION 2 Crafting Calculator with Market Prices (unofficial)',
                'description': "Free AION 2 crafting calculator: what any item really costs in Kina at your server's market prices, "
                               "with NC's success chances, Combo upgrades and the materials you already own."},
     'profit': {'file': 'profit.html', 'path': '/profit', 'tagline': 'AION 2 crafting for profit',
@@ -85,7 +85,8 @@ def page(p, card=''):
             {'@type': 'ListItem', 'position': 1, 'name': 'Daeva Forge', 'item': SITE_URL + '/'},
             {'@type': 'ListItem', 'position': 2, 'name': p['name'], 'item': url}]}]
     if p['path'] == '/':  # the site's name in Google results
-        ld.append({'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'Daeva Forge', 'url': SITE_URL + '/'})
+        ld.append({'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'Daeva Forge',
+                   'alternateName': ['DaevaForge', 'daevaforge.com'], 'url': SITE_URL + '/'})
     head = (f'<title>{e(p["title"])}</title><meta name="description" content="{e(p["description"])}">'
             f'<link rel="canonical" href="{url}">'
             '<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml">'
