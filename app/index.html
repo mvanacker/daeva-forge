@@ -1514,7 +1514,7 @@ function buildSettings(){
     const pct = v => +v.toFixed(2);
     $('#listings').value = pct(S.listings);
     $('#feeHint').textContent = `Fees: ${salesTax()}% tax + ${pct(S.listings)} × 2% listing = ${pct(fees())}%.`
-      + (S.world ? " Membership only, 10 listings a day. Prices shown are from your server's market." : '');
+      + (S.world ? " Prices shown are from your server's market." : '');
   };
   syncFees();
   document.querySelectorAll('#sellOn button').forEach(b => b.addEventListener('click', () => { S.world = b.dataset.v === 'world'; store.set('world', S.world); syncFees(); render() }));
