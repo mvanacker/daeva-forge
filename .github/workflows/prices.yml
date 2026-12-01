@@ -19,7 +19,7 @@ jobs:
     needs: due
     if: needs.due.outputs.run == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 55  # 106 servers 4 s apart; hosting.py stops fetching after 35 min
+    timeout-minutes: 55  # 106 servers 4 s apart; hosting.py stops fetching after 35 min, retries until 45
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6

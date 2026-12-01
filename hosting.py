@@ -28,6 +28,9 @@ UA = {'User-Agent': 'DaevaForge/0.2 (+https://daevaforge.com; mawreez@daevaforge
 GAP = 4.0          # seconds between servers in the hourly run (about 12 minutes for 106 servers)
 PAGE_GAP = 1.0     # seconds between the pages of one server's answer
 BUDGET = 35 * 60   # stop fetching after this; the rest keep their last published prices, so a slow hour still deploys
+RETRY_WAIT = 60    # seconds to wait after the first pass before trying the servers that failed (mostly 503s) again
+RETRY_GAP = 10.0   # seconds between servers in that second, slower pass
+RETRY_BUDGET = 45 * 60   # the second pass stops after this much of the run (the workflow's timeout is 55 min)
 SPEED_GAP = 0.5    # seconds between item requests in the daily sale-speed run
 INDEXNOW_KEY = 'b34f89a544390568f2f0177559c9fc92'  # not a secret: the engines check it against /<key>.txt on the site
 SANE_SHARE = 0.5  # a server answering with fewer than half the prices of its last run keeps the last run's
@@ -550,36 +553,68 @@ def prices():
     keys = set(json.load(open(APP / 'data.json', encoding='utf8'))['items'])
     out = DIST / 'prices'
     out.mkdir(parents=True, exist_ok=True)
-    done, kept, caps, start = [], [], [], time.time()
-    for n, sid in enumerate([int(x) for x in sys.argv[2:]] or servers()):   # server ids on the command line: just those
-        if n: time.sleep(GAP)
+    start = time.time()
+    got_all, last_all, failed = {}, {}, []
+
+    def last_of(sid):
+        """The server's copy live on the site now, looked up once."""
+        if sid not in last_all:
+            try:
+                last_all[sid] = json.loads(published(f'prices/{sid}.json'))
+            except Exception:
+                last_all[sid] = None
+        return last_all[sid]
+
+    def fetch(sid):
+        """This server's prices into got_all, or False (its last published copy is kept if nothing better comes)."""
+        last = last_of(sid)
         try:
-            last = json.loads(published(f'prices/{sid}.json'))
-        except Exception:
-            last = None
-        try:
-            if time.time() - start > BUDGET:
-                raise TimeoutError('out of time this hour')
             items = market(sid, keys, tries=3)   # an item without sellers has no price but keeps its last one
             # a half-empty answer (Aion2Market mid-update, say) would wipe out good prices: keep the last copy instead
             had = len(last['prices']) if last else 0
             if len(items) < SANE_SHARE * had:
                 raise ValueError(f'only {len(items)} prices, the last run had {had}')
-        except Exception as e:  # keep the last published copy so the server doesn't vanish for an hour
+        except Exception as e:
             print(f'{sid}: {e}')
-            if last:
-                (out / f'{sid}.json').write_text(json.dumps(last, separators=(',', ':')), encoding='utf8')
-                done.append(sid); kept.append(sid); caps.append(last.get('captured'))
-            continue
+            return False
         captured = max((m['captured_at'] for m in items if m.get('captured_at')), default=None)
         got = {str(m['item_key']): [m['price'], m['listings'], m['last_price'], m['last_seen_at']] for m in items}
         # an item missing from this answer altogether keeps the last price we saw, shown as "last ask"
         for k, v in (last['prices'] if last else {}).items():
             if k in keys and k not in got and v[2] is not None:
                 got[k] = [None, 0, v[2], v[3]]
-        data = {'server': sid, 'fetched': now(), 'captured': captured, 'prices': got}
+        got_all[sid] = {'server': sid, 'fetched': now(), 'captured': captured, 'prices': got}
+        return True
+
+    order = [int(x) for x in sys.argv[2:]] or servers()   # server ids on the command line: just those
+    for n, sid in enumerate(order):
+        if time.time() - start > BUDGET:
+            print(f'{sid}: out of time this hour')
+            failed.append(sid)
+            continue
+        if n:
+            time.sleep(GAP)
+        if not fetch(sid):
+            failed.append(sid)
+    # second pass: Aion2Market turns some requests away with 503s, so try those servers once more, slower
+    if failed and time.time() - start < RETRY_BUDGET:
+        print(f'retrying {len(failed)} servers')
+        time.sleep(RETRY_WAIT)
+        for sid in list(failed):
+            if time.time() - start > RETRY_BUDGET:
+                break
+            if fetch(sid):
+                failed.remove(sid)
+            time.sleep(RETRY_GAP)
+    done, kept, caps = [], [], []
+    for sid in order:
+        data = got_all.get(sid) or last_of(sid)
+        if not data:   # never published and not fetched now: leave it out
+            continue
         (out / f'{sid}.json').write_text(json.dumps(data, separators=(',', ':')), encoding='utf8')
-        done.append(sid); caps.append(captured)
+        done.append(sid); caps.append(data.get('captured'))
+        if sid not in got_all:
+            kept.append(sid)
     have_speeds = sorted(int(f.stem) for f in (DIST / 'speeds').glob('*.json'))
     # captured: Aion2Market's newest capture among all servers (the Worker's staleness alarm reads it)
     (out / 'index.json').write_text(json.dumps({'servers': done, 'speeds': have_speeds, 'fetched': now(), 'kept': kept,
