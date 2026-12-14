@@ -231,7 +231,7 @@ span.ownx{display:inline-block;cursor:default}
 .howto p{margin:0 0 8px;color:var(--muted);line-height:1.55}
 .howto a{color:var(--accent)}
 .allbtn{text-decoration:none;white-space:nowrap}
-/* item pages (/item/<name>, built by hosting.py): what the item takes, above the calculator */
+/* item pages (/item/<name>, built by hosting.py): what the item takes and costs */
 .itempage{display:block}
 .itempage h1.card-title{font-size:13px}
 .itempage p,.itempage ul{margin:10px 0;line-height:1.5}
@@ -252,21 +252,12 @@ footer a.guidechip{margin-left:0}
 .popular .lbl .ico{width:14px;height:14px;color:var(--gold)}
 .popular a{text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:3px;transition:filter .18s ease,text-decoration-color .18s ease}
 .popular a:hover{filter:brightness(1.2);text-decoration-color:currentColor}
-.itempage .itemcost[hidden]+.typical{margin-top:10px}
 .itempage .typical .ico{width:13px;height:13px;margin-top:3px;color:var(--cyan)}
 .itempage .typical b{color:var(--ink);font-weight:600}
 .itempage .lede{color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .ico{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px}
 .tag{font:600 10.5px/11px var(--f-body);letter-spacing:.08em;text-transform:uppercase;padding:5px 7px;border-radius:2px;border:1px solid var(--line-2);color:var(--ink);white-space:nowrap}
 .itemcost{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:14px 0;padding:12px 14px;background:var(--panel-2);border:1px solid var(--line);border-radius:4px}
-.itemcost .srv{display:inline-flex;align-items:center;gap:2px;color:var(--ink)}
-.itemcost .cost{font-size:15px}
-.itemcost .cost b{font-size:21px;color:#fff;font-weight:600}
-.itemcost .approx{color:var(--muted);font-weight:400;margin-right:4px}
-.itemcost .alt{color:var(--muted)}
-.itemcost .alt b{color:var(--ink)}
-.iconbtn{border:0;background:transparent;color:var(--muted);padding:5px;margin:-5px 0;cursor:pointer;border-radius:3px;display:inline-flex}
-.iconbtn:hover,.iconbtn:focus-visible{color:var(--accent);background:var(--soft)}
 .btn.go{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:13.5px;padding:8px 16px;color:#fff;border-color:var(--cyan);background:rgba(95,214,232,.14);box-shadow:0 0 14px rgba(95,214,232,.22)}
 .btn.go:hover{background:rgba(95,214,232,.24);border-color:var(--cyan)}
 .rcp-title{font:600 11px/1 var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin:16px 0 6px}
@@ -581,29 +572,26 @@ const MODE_PAGE = {
 };
 // Item links: /?item=<name>&server=<id> opens that item's recipe on that server (&guaranteed=1 for the guaranteed
 // one). The address follows the open recipe, so it can be copied and shared as it is.
-// Item pages, /item/<name> (hosting.py builds one per craftable item), are the same app opened on that item
-const PAGE_ITEM = (location.pathname.match(/^\/item\/([a-z0-9-]+?)(?:\.html)?\/?$/) || [])[1] || null;
-const LINK = (() => { try{ const p = new URLSearchParams(location.search); return {item: p.get('item') || PAGE_ITEM, g: p.get('guaranteed') === '1', server: +p.get('server') || null} }catch(e){ return {item: PAGE_ITEM} } })();
+// Item pages, /item/<name> (hosting.py builds one per craftable item), are short static pages linking here
+const LINK = (() => { try{ const p = new URLSearchParams(location.search); return {item: p.get('item'), g: p.get('guaranteed') === '1', server: +p.get('server') || null} }catch(e){ return {item: null} } })();
 const slugOf = n => n.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const LINKS = () => S.hosted || LIVE;  // the claude.ai copy has no address of its own
-// where the site's files are, fixed at load: item pages sit a folder down, and the address changes as recipes open
-const AT = (() => { try{ return new URL(PAGE_ITEM ? '/' : '.', location.href).href }catch(e){ return '' } })();
+// where the site's files are, fixed at load: the address changes as recipes open
+const AT = (() => { try{ return new URL('.', location.href).href }catch(e){ return '' } })();
 function openLinked(){
   const want = LINK.item; LINK.item = null;
   const r = RECIPES.filter(r => slugOf(item(r.p)[0]) === want).sort((a, b) => (!!b.g === LINK.g) - (!!a.g === LINK.g))[0];
   if(!r) return;
-  // search for it, so its group opens and the recipes around it (its upgrades, what it's made from) show too
-  // (an item page pins them above the whole list instead, and starts at its card, which shows the cost)
-  S.open = r.id; countOpen(r);
-  if(PAGE_ITEM) S.pin = item(r.p)[0];
-  else { S.q = item(r.p)[0]; $('#q').value = S.q; LINK.scroll = r.id }
+  // the recipes around it (its upgrades, what it's made from, what it goes into) show too: pinned above the whole
+  // list, or in profit mode by searching for it
+  S.open = r.id; countOpen(r); LINK.scroll = r.id;
+  if(S.mode === 'single') S.pin = item(r.p)[0];
+  else { S.q = item(r.p)[0]; $('#q').value = S.q }
 }
 function syncUrl(){
   if(!LINKS() || !MODE_PAGE[S.mode]) return;
-  const r = S.open != null && RECIPES.find(r => r.id === S.open), pages = S.hosted && S.mode === 'single';  // serve.py has no item pages
-  const q = r && `${r.g ? 'guaranteed=1&' : ''}server=${S.server.id}`;
-  const url = r ? (pages ? `/item/${slugOf(item(r.p)[0])}?${q}` : `${MODE_PAGE[S.mode].path}?item=${slugOf(item(r.p)[0])}&${q}`)
-    : pages && PAGE_ITEM ? '/item/' + PAGE_ITEM : MODE_PAGE[S.mode].path;
+  const r = S.open != null && RECIPES.find(r => r.id === S.open);
+  const url = MODE_PAGE[S.mode].path + (r ? `?item=${slugOf(item(r.p)[0])}&${r.g ? 'guaranteed=1&' : ''}server=${S.server.id}` : '');
   if(location.pathname + location.search !== url) try{ history.replaceState(null, '', url) }catch(e){}
 }
 // A small ↗ after an item's name, to its page (hosted site only; every craftable item has one)
@@ -612,7 +600,7 @@ function pageLink(k){
   if(!S.hosted) return '';
   PAGE_SLUGS ??= new Set(S.data.recipes.filter(r => (r.ml > 0 || r.tr || r.g) && !QUEST_TOOL.test(item(r.p)[0])).map(r => slugOf(item(r.p)[0])));
   const nm = item(k)[0], slug = slugOf(nm);
-  return PAGE_SLUGS.has(slug) && slug !== PAGE_ITEM ? `<a class="pagelink" href="/item/${slug}" title="${esc(nm)}: its own page" aria-label="${esc(nm)} page">↗</a>` : '';
+  return PAGE_SLUGS.has(slug) ? `<a class="pagelink" href="/item/${slug}" title="${esc(nm)}: its own page" aria-label="${esc(nm)} page">↗</a>` : '';
 }
 // Dragon Lord items with a guaranteed recipe: the guide comparing it with the old one (hosted site only)
 const GUIDE = '/guide/guaranteed-dragon-lord-recipe';
@@ -1027,23 +1015,7 @@ function render(...args){
   const after = row();
   if(top != null && after) window.scrollBy(0, after.getBoundingClientRect().top - top);
   if(LINK.scroll != null){ if(after) $('#q').scrollIntoView({block: 'start'}); LINK.scroll = null }  // the search box, then the item
-  syncUrl(); itemCost();
-}
-// An item page's card: what one costs on this server (the cheapest recipe, plus the guaranteed one if it has one)
-function itemCost(){
-  const el = $('#itemCost'); if(!el) return;
-  const es = S.mode === 'single' && S.server ? RECIPES.filter(r => slugOf(item(r.p)[0]) === PAGE_ITEM).map(evaluate) : [];
-  const best = (list) => list.map(e => [e, costOfOne(e)]).filter(([, c]) => c != null).sort((a, b) => a[1] - b[1])[0];
-  const old = best(es.filter(e => !e.r.g)), g = best(es.filter(e => e.r.g));
-  el.hidden = !es.length;
-  if(!es.length) return;
-  const ico = k => `<svg class="ico" aria-hidden="true"><use href="#i-${k}"/></svg>`, main = old || g;
-  el.innerHTML = `<span class="srv">${esc(S.server.name)}<button type="button" class="iconbtn" data-editserver title="Change server" aria-label="Change server">${ico('pencil')}</button></span>`
-    + (main ? `<span class="cost"><b><span class="approx">≈</span>${kina(main[1])}</b> Kina each</span>`
-      + (main[0].s.locked ? `<span class="alt">at ${esc(pl(main[0].r.prof))} Lv ${main[0].r.ml}</span>` : '')
-      + (old && g ? `<span class="alt">${ico('shield')} guaranteed <b>${kina(g[1])}</b></span>` : '')
-      : '<span class="alt">Some prices missing</span>')
-    + `<button type="button" class="btn go" data-jump>Full breakdown${ico('down')}</button>`;
+  syncUrl();
 }
 function renderRows(room = 99, pre = null, stacked = false){  // room: optional columns to try; pre: rows already evaluated and sorted; stacked: card layout
   if(!pre) memo = new Map(), HIDDEN_BY = new Map();
@@ -1427,8 +1399,7 @@ function xpOwnCount(){
 function syncMode(){
   document.querySelectorAll('.want-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === S.mode));
   $('#focusProfit').hidden = S.mode !== 'profit';  // Profit card only when crafting in bulk to sell
-  if(MODE_PAGE[S.mode]){ $('#tagline').textContent = MODE_PAGE[S.mode].tagline; if(!PAGE_ITEM) document.title = MODE_PAGE[S.mode].title }
-  if($('#itemCard')) $('#itemCard').hidden = S.mode !== 'single';
+  if(MODE_PAGE[S.mode]){ $('#tagline').textContent = MODE_PAGE[S.mode].tagline; document.title = MODE_PAGE[S.mode].title }
   if($('.popular')) $('.popular').hidden = S.mode !== 'single';  // popular items are for crafting particular items
   $('#focusExp').hidden = S.mode !== 'exp';
   $('#prof').hidden = S.mode === 'exp';
@@ -1442,7 +1413,6 @@ function syncMode(){
 }
 function setMode(m){
   if(m === S.mode) return;
-  if(PAGE_ITEM && S.hosted && MODE_PAGE[m]){ location.href = MODE_PAGE[m].path; return }  // leave the item page for the mode's own
   store.set(colsKey(), S.cols); store.set(sortKey(), S.sort);
   S.mode = m;
   // the hosted site and serve.py have a page per mode; elsewhere (the claude.ai copy) the address stays
@@ -1641,14 +1611,6 @@ function buildSettings(){
   rowsEl.addEventListener('change', ev => { const k = ev.target.dataset.manual; if(k){ const v = +ev.target.value; if(v > 0) S.manual[k] = v; else delete S.manual[k]; store.set('manual', S.manual); manualCount(); render() } });
   $('#clearManual').addEventListener('click', () => { S.manual = {}; store.set('manual', S.manual); manualCount(); render() });
   manualCount();
-  document.addEventListener('click', ev => {
-    if(ev.target.closest('[data-jump]')) $('#q').scrollIntoView({block: 'start'});
-    if(ev.target.closest('[data-editserver]')){  // the item card's ✎: to the server picker, unfolding its card if needed
-      const sel = $('#server'); if(!sel) return;
-      const d = sel.closest('details'); if(d) d.open = true;
-      sel.scrollIntoView({block: 'center'}); sel.focus({preventScroll: true});
-    }
-  });
 }
 // Nudge until the mastery levels are first set (any change saves them): everything costs more at level 1
 // and once levels are set, a day after they last changed (or the reminder was last dismissed), a reminder to update them
@@ -1690,7 +1652,7 @@ function popularFaction(){
   });
 }
 // Each faction has its own version of most gear (Star vs True Dragon Lord, say), as a recipe 10,000,000 ids apart.
-// Switching faction takes the open recipe (and an item page) along to the other version.
+// Switching faction takes the open recipe (and a linked item's pinned group) along to the other version.
 const facOf = sid => (S.data.servers.find(s => s[0] === sid) || [])[3];
 const twinOf = r => S.data.recipes.find(t => t.id === r.id + (r.race === 'Light' ? 1e7 : -1e7) && t.race !== r.race)
   || S.data.recipes.find(t => t.race !== r.race && t.p === r.p && !!t.g === !!r.g);
@@ -1698,11 +1660,6 @@ function pickServer(id){
   store.set('serverPicked', true); serverNudge();
   if(S.server && facOf(id) && facOf(id) !== S.server.faction){
     const want = facOf(id) === 'Elyos' ? 'Light' : 'Dark';
-    if(PAGE_ITEM && S.hosted){
-      const mine = S.data.recipes.filter(r => slugOf(item(r.p)[0]) === PAGE_ITEM);
-      const t = !mine.some(r => r.race === want) && mine.length && twinOf(mine.find(r => !r.g) || mine[0]);
-      if(t){ store.set('server', id); location.href = `/item/${slugOf(item(t.p)[0])}?server=${id}`; return }
-    }
     const r = S.open != null && S.data.recipes.find(r => r.id === S.open), t = r && twinOf(r);
     if(t){
       if(S.q === item(r.p)[0]){ S.q = item(t.p)[0]; $('#q').value = S.q }
@@ -1790,11 +1747,11 @@ async function boot(){
     if(races.size && !races.has(raceOf(id))){
       // someone who picked a server goes to the item's version for their faction instead (keeping their server)
       const mine = S.data.recipes.filter(r => slugOf(item(r.p)[0]) === LINK.item), t = mine.length && twinOf(mine.find(r => !r.g) || mine[0]);
-      if(PAGE_ITEM && S.hosted && store.get('serverPicked', false) && t && slugOf(item(t.p)[0]) !== PAGE_ITEM){
-        location.replace(`/item/${slugOf(item(t.p)[0])}${LINK.g ? '?guaranteed=1' : ''}`); return;
+      if(store.get('serverPicked', false) && t) LINK.item = slugOf(item(t.p)[0]);
+      else {
+        const twin = id + (facOf(id) === 'Elyos' ? 1000 : -1000), other = S.data.servers.map(s => s[0]).filter(sid => known(sid) && races.has(raceOf(sid)));
+        if(other.length){ id = known(twin) ? twin : other[0]; remember = false }
       }
-      const twin = id + (facOf(id) === 'Elyos' ? 1000 : -1000), other = S.data.servers.map(s => s[0]).filter(sid => known(sid) && races.has(raceOf(sid)));
-      if(other.length){ id = known(twin) ? twin : other[0]; remember = false }
     }
     await (LIVE ? loadLive : loadHosted)(id, remember);
   }

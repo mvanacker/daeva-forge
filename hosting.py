@@ -66,28 +66,18 @@ def wrap_page(body, head=''):
             + head + '<style>body{margin:0}[hidden]{display:none!important}</style></head><body>' + body + '</body></html>')
 
 
-def page(p, card=''):
-    """One hosted page: its own title, description, canonical address, link-preview card and structured data.
-    An item page (card given) has the item card above the calculator, and the item's name as its h1."""
+def page(p):
+    """One calculator page: its own title, description, canonical address, link-preview card and structured data."""
     e = lambda s: html.escape(s, quote=True)
     body = (APP / 'index.html').read_text(encoding='utf8')
     # the body starts with the artifact's <title> and icon links; the hosted page puts its own in <head>
     start = body.index('<link rel="apple-touch-icon"'); start = body.index('>', start) + 1
     body = body[start:].replace('<small id="tagline">AION 2 crafting calculator</small>', f'<small id="tagline">{e(p["tagline"])}</small>')
-    if card:
-        h = body.index('<h1>'); body = body[:h] + '<p class="h1">' + body[h + 4:].replace('</h1>', '</p>', 1)
-        anchor = '<section class="settings foldcard" aria-label="General settings">'
-        assert anchor in body
-        body = body.replace(anchor, card + '\n\n  ' + anchor, 1)
     url = SITE_URL + p['path']
     ld = [{'@context': 'https://schema.org', '@type': 'WebApplication', 'name': 'Daeva Forge', 'url': url,
            'applicationCategory': 'GameApplication', 'operatingSystem': 'Any', 'description': p['description'],
            'inLanguage': 'en', 'isAccessibleForFree': True, 'about': {'@type': 'VideoGame', 'name': 'AION 2'},
            'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'}}]
-    if card:
-        ld = [{'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
-            {'@type': 'ListItem', 'position': 1, 'name': 'Daeva Forge', 'item': SITE_URL + '/'},
-            {'@type': 'ListItem', 'position': 2, 'name': p['name'], 'item': url}]}]
     if p['path'] == '/':  # the site's name in Google results
         ld.append({'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'Daeva Forge',
                    'alternateName': ['DaevaForge', 'daevaforge.com'], 'url': SITE_URL + '/'})
@@ -97,21 +87,22 @@ def page(p, card=''):
             '<link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#08090c">'
             f'<meta property="og:type" content="website"><meta property="og:site_name" content="Daeva Forge">'
             f'<meta property="og:title" content="{e(p["title"])}"><meta property="og:description" content="{e(p["description"])}">'
-            f'<meta property="og:url" content="{url}"><meta property="og:image" content="{SITE_URL}{p.get("og", "/og.png")}">'
+            f'<meta property="og:url" content="{url}"><meta property="og:image" content="{SITE_URL}/og.png">'
             '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
-            f'<meta property="og:image:alt" content="{e(p["name"]) + ": crafting cost and materials, on " if p.get("og") else ""}Daeva Forge, an AION 2 crafting calculator"><meta property="og:locale" content="en_US">'
+            f'<meta property="og:image:alt" content="Daeva Forge, an AION 2 crafting calculator"><meta property="og:locale" content="en_US">'
             '<meta name="twitter:card" content="summary_large_image">'
             f'<script type="application/ld+json">{json.dumps(ld)}</script>')
     return wrap_page(body, head)
 
 
 # Item pages: /item/<name> for every item the calculator opens in "specific items" mode (app/index.html's slugOf
-# and indexRecipes filter must match). Static facts only (recipes, what uses it); the calculator below adds prices.
+# and indexRecipes filter must match). A short page about that item: recipe, uses, and once a day its costs (figures).
+# The calculator is a click away (/?item=<name>), not on the page: with it, 96% of the text was the same on all 375.
 QUEST_TOOL = re.compile(r'^(Novice|Professional) .+ \(Bound\)$')   # as in app/index.html
 PROF_LABEL = {'Tailoring': 'Armorsmithing', 'Jewelcrafting': 'Handicrafting'}
 FACTION = {'Light': 'Elyos', 'Dark': 'Asmodian'}
 MAX_USES = 24
-# the card's icons: drawn once per page, used as <svg class="ico"><use href="#i-name"/></svg> (the app's item cost uses them too)
+# the card's icons: drawn once per page, used as <svg class="ico"><use href="#i-name"/></svg> 
 _ICON_PATHS = {
     'hammer': 'M13 5l6 6-2.5 2.5-6-6zM10.5 9.5L4 16l4 4 6.5-6.5',
     'check': 'M5 12.5l4.5 4.5L19 7.5',
@@ -119,8 +110,7 @@ _ICON_PATHS = {
     'arrow': 'M4 12h15M13 6l6 6-6 6',
     'shield': 'M12 3l8 3v6c0 4.6-3.4 8-8 9-4.6-1-8-4.4-8-9V6zM8.5 12l2.5 2.5 4.5-5',
     'box': 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8',
-    'pencil': 'M4 20l1-4.5L15.5 5 19 8.5 8.5 19zM13.5 7l3.5 3.5',
-    'down': 'M12 4v15M6 13l6 6 6-6',
+    'swap': 'M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4',
     'chart': 'M5 20v-8M12 20V5M19 20v-5M3 20h18',
     'book':'M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5zM12 6v13.5',
 }
@@ -131,6 +121,19 @@ icon = lambda k: f'<svg class="ico" aria-hidden="true"><use href="#i-{k}"/></svg
 
 def slug_of(name):
     return re.sub(r'[^a-z0-9]+', '-', re.sub(r"['’]", '', name.lower())).strip('-')
+
+
+def twins(data):
+    """{slug: slug of the other faction's version}: most gear has one (Star / True Dragon Lord ...), as a recipe
+    10,000,000 ids apart."""
+    name = lambda k: data['items'].get(str(k), [str(k)])[0]
+    by_id = {r['id']: r for r in data['recipes']}
+    out = {}
+    for r in data['recipes']:
+        o = by_id.get(r['id'] + (10**7 if r['race'] == 'Light' else -10**7))
+        if o and o['race'] != r['race'] and slug_of(name(r['p'])) != slug_of(name(o['p'])):
+            out[slug_of(name(r['p']))] = slug_of(name(o['p']))
+    return out
 
 
 def item_pages(data):
@@ -154,6 +157,7 @@ def item_pages(data):
         if r['combo']:
             if r['combo']['p'] != r['p']:   # some Combos just make extra of the same item
                 combos.setdefault(slug_of(name(r['combo']['p'])), set()).add(r['p'])
+    twin = twins(data)
     out = {}
     for slug, rs in sorted(by.items()):
         first = min(rs, key=lambda r: (bool(r.get('g')), r['ml']))
@@ -177,7 +181,7 @@ def item_pages(data):
                           f'      <ul class="mats{" long" if len(r["c"]) > 5 else ""}">{mats}</ul></div>\n')
         facts = []
         if any(r.get('g') for r in rs):
-            facts.append(f'<li>{icon("shield")}<span><a href="/item/{slug}?guaranteed=1">Guaranteed recipe</a>: '
+            facts.append(f'<li>{icon("shield")}<span><a href="/?item={slug}&amp;guaranteed=1" rel="nofollow">Guaranteed recipe</a>: '
                          f'same materials, 100%, no Combo, Bound <a class="guidechip" href="{GUIDE_LINK}">{icon("book")}Which to use?</a></span></li>')
         if slug in combos:
             facts.append(f'<li>{icon("spark")}<span><b>Combo from</b> ' + ', '.join(link(k) for k in sorted(combos[slug], key=name)) + '</span></li>')
@@ -185,16 +189,21 @@ def item_pages(data):
         if used:
             more = f' +{len(used) - MAX_USES} more' if len(used) > MAX_USES else ''
             facts.append(f'<li>{icon("arrow")}<span><b>Used in</b> ' + ', '.join(link(k) for k in used[:MAX_USES]) + more + '</span></li>')
+        if twin.get(slug) in by:
+            t = by[twin[slug]][0]
+            facts.append(f'<li>{icon("swap")}<span><b>{FACTION[t["race"]]} version</b> {link(t["p"])}</span></li>')
         only = f'<span class="tag">{FACTION[next(iter(races))]} only</span>' if len(races) == 1 else ''
+        where = ', '.join(dict.fromkeys(PROF_LABEL.get(r['prof'], r['prof']) for r in rs))
         card = (f'<section class="settings itempage" id="itemCard" aria-label="{e(nm)}">\n'
                 f'    <h1 class="card-title"><span><span class="g-{e(grade)}">{e(nm)}</span>: crafting cost</span></h1>\n'
                 f'    {ICONS}\n'   # after the title: a card's first-child title sits flush at the top
-                f'    <p class="lede">AION 2 cost to craft one at market prices, failed attempts included.{only}</p>\n'
-                '    <div class="itemcost" id="itemCost" hidden></div>\n'
-                '    <!--typical-->\n'   # hosting.py figures: the typical cost, once a day
+                f'    <p class="lede">{e(where)}{only}</p>\n'
+                '    <div class="itemcost"><!--typical-->'   # hosting.py figures: the typical cost, once a day
+                f'<a class="btn go" id="openCalc" href="/?item={slug}" rel="nofollow">Open in calculator{icon("arrow")}</a></div>\n'
                 f'    <h2 class="rcp-title">Recipe{"s" if len(blocks) > 1 else ""} <span class="muted">materials per attempt</span></h2>\n'
                 + ''.join(blocks)
-                + (f'    <ul class="facts">{"".join(facts)}</ul>\n' if facts else '')
+                + f'    <ul class="facts"><!--costfacts-->{"".join(facts)}</ul>\n'
+                + '    <!--regions-->\n'
                 + '  </section>')
         prof = PROF_LABEL.get(first['prof'], first['prof'])
         level = 'transfer crafting' if first.get('tr') else f'Lv {first["ml"]}'
@@ -248,14 +257,42 @@ def guide_page(slug):
            '.guide .lede{color:var(--muted);font-size:15px}.guide h2{font:400 22px/1.2 var(--f-display);margin:26px 0 8px;color:var(--ink)}'
            '.guide h3{font-size:15px;margin:20px 0 6px}.guide h3 .muted{font-weight:400;font-size:13px;margin-left:6px}'
            '.guide ul{padding-left:20px}.guide li+li{margin-top:6px}'
-           '.nums{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums;margin:4px 0 10px}'
-           '.nums th,.nums td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top}'
-           '.nums th{position:static;cursor:default;white-space:normal}.nums th:first-child,.nums td:first-child{text-align:left}'
-           '.nums .via{display:block;font-size:11.5px;color:var(--muted)}.guide .btn.go{margin:0 10px 6px 0;text-decoration:none}'
+           + NUMS_CSS + '.guide .btn.go{margin:0 10px 6px 0;text-decoration:none}'
            '@media (max-width:560px){.nums{font-size:12.5px}.nums th,.nums td{padding:5px 4px}}</style>')
     body = (f'{style}{css}<div class="wrap">{header}<article class="settings guide">'
             + (APP / 'guides' / f'{slug}.html').read_text(encoding='utf8') + f'</article>{footer}</div>')
     return p, wrap_page(body, plain_head(p))
+
+
+# Links made before 2026-12-14 (/item/<name>?server=...) opened the calculator on that page: send them there still.
+# The count of opened items is the calculator's own (countOpen); the Worker drops repeats within the hour.
+ITEM_SCRIPT = ('<script>(()=>{const s=location.pathname.split("/").pop().replace(/\\.html$/,""),q=new URLSearchParams(location.search);'
+               'if(q.get("server")||q.get("guaranteed")){q.set("item",s);location.replace("/?"+q);return}'
+               'try{navigator.sendBeacon("/api/hit?mode=single",s)}catch(e){}})()</script>')
+REGION = {'EU': 'Europe', 'NAE': 'NA East', 'NAW': 'NA West', 'LA': 'Latin America', 'AS': 'Asia'}
+NUMS_CSS = ('.nums{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums;margin:4px 0 10px}'
+            '.nums th,.nums td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top}'
+            '.nums th{position:static;cursor:default;white-space:normal}.nums th:first-child,.nums td:first-child{text-align:left}'
+            '.nums .via{display:block;font-size:11.5px;color:var(--muted)}')
+
+
+def item_page(p):
+    style, header, footer = shell()
+    footer = re.sub(r'\s*<p id="guideLine".*?</p>|\s*<p><a class="guidechip".*?</p>', '', footer, flags=re.S)  # the items it's about have their own link
+    url = SITE_URL + p['path']
+    ld = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': 1, 'name': 'Daeva Forge', 'item': SITE_URL + '/'},
+        {'@type': 'ListItem', 'position': 2, 'name': 'All items', 'item': SITE_URL + '/items'},
+        {'@type': 'ListItem', 'position': 3, 'name': p['name'], 'item': url}]}
+    css = ('<style>' + NUMS_CSS + '.itempage{max-width:900px}.itempage h1.card-title{font-size:20px;letter-spacing:.02em;text-transform:none}'
+           '.crumbs{margin:0;font-size:13px;color:var(--muted)}.crumbs a{color:var(--accent)}.itempage .typical{margin:0;font-size:13px}'
+           '.itempage .typical b{font-size:21px}.itempage .typical .sub{display:block;margin-top:2px}.itempage .typical .sub b{font-size:inherit}'
+           '.itempage a.btn.go{color:#fff;text-decoration:none}.itempage .nums{max-width:640px}'
+           '@media (max-width:560px){.nums{font-size:12.5px}.nums th,.nums td{padding:5px 4px}.itempage a.btn.go{margin-left:0;width:100%;justify-content:center;box-sizing:border-box}}</style>')
+    body = (f'{style}{css}<div class="wrap">{header}'
+            '<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Calculator</a> › <a href="/items">All items</a></nav>'
+            f'{p["card"]}{footer}</div>{ITEM_SCRIPT}')
+    return wrap_page(body, plain_head(p, p.get('og', '/og.png')) + f'<script type="application/ld+json">{json.dumps(ld)}</script>')
 
 
 def items_page(items):
@@ -336,7 +373,7 @@ def build():
     items = item_pages(json.load(open(APP / 'data.json', encoding='utf8')))
     (DIST / 'item').mkdir()
     for p in items.values():
-        (DIST / p['file']).write_text(page(p, p['card']), encoding='utf8')
+        (DIST / p['file']).write_text(item_page(p), encoding='utf8')
     index, doc = items_page(items)
     (DIST / 'items.html').write_text(doc, encoding='utf8')
     (DIST / 'guide').mkdir()
@@ -439,7 +476,7 @@ def figures():
         f = json.loads(published('figures.json'))
     except Exception:
         f = None
-    if not f or f.get('day') != day:
+    if not f or f.get('day') != day or not any('at' in c for c in f['items'].values()):   # no regions: from before 2026-12-14
         try:
             run = subprocess.run(['node', str(ROOT / 'figures.js'), str(DIST)], capture_output=True, text=True, timeout=900)
             new = json.loads(run.stdout) if run.returncode == 0 else None
@@ -457,18 +494,37 @@ def figures():
     e = lambda s: html.escape(s, quote=True)
     d = datetime.fromisoformat(f['day']); when = f'{d:%b} {d.day}'
     fp = json.loads((DIST / 'pages.json').read_text(encoding='utf8'))
-    items = item_pages(json.load(open(APP / 'data.json', encoding='utf8')))
+    data = json.load(open(APP / 'data.json', encoding='utf8'))
+    items = item_pages(data)
+    def material(k):
+        nm, grade = data['items'].get(str(k), [str(k), 'Common'])
+        cls = f'g-{e(grade or "Common")}'
+        return (f'<a class="ilink {cls}" href="/item/{slug_of(nm)}">{e(nm)}</a>' if slug_of(nm) in items else f'<span class="{cls}">{e(nm)}</span>')
+    how = {'buy': 'bought on the market', 'craft': 'crafted yourself', 'morph': 'morphed'}
     for slug, p in items.items():
         c = f['items'].get(slug)
+        typical = costs = regions = ''   # some material has no price anywhere: no figures
+        if c:
+            g = f'guaranteed recipe <b>≈ {kina(c["g"])}</b> · ' if c.get('g') else ''
+            typical = (f'<p class="typical">{icon("chart")}<span>Typically <b>≈ {kina(c["cost"])}</b> Kina each<span class="sub">{g}median of {c["n"]} '
+                       f'server{"s" if c["n"] != 1 else ""} at proficiency {f["mastery"]}, failed attempts included, {when}</span></span></p>')
+            if c.get('top'):
+                k, share, way = c['top']
+                costs += f'<li>{icon("chart")}<span><b>Biggest cost</b> {material(k)}, about {share}% of the materials, usually cheapest {how[way]}</span></li>'
+            if c.get('buy'):
+                ask, wins, n = c['buy']
+                verdict = (f'crafting is cheaper on {wins} of the {n} servers with sellers' if 0 < wins < n else
+                           f'crafting is cheaper on all {n} servers with sellers' if wins else f'buying is cheaper on all {n} servers with sellers')
+                costs += f'<li>{icon("box")}<span><b>Buy or craft</b> sells for about {kina(ask)} Kina; {verdict}</span></li>'
+            if c.get('at'):
+                rows = ''.join(f'<tr><td>{REGION.get(r, r)}</td><td>{kina(m)}</td><td>{kina(lo)}<span class="via">{e(ls)}</span></td>'
+                               f'<td>{kina(hi)}<span class="via">{e(hs)}</span></td></tr>' for r, m, ls, lo, hs, hi in c['at'])
+                regions = ('<h2 class="rcp-title">Cost by region <span class="muted">Kina each</span></h2>'
+                           f'<table class="nums"><thead><tr><th>Region</th><th>Typical</th><th>Cheapest server</th><th>Dearest server</th></tr></thead><tbody>{rows}</tbody></table>')
         doc = (DIST / p['file']).read_text(encoding='utf8')
-        if not c:   # some material has no price anywhere: no figure
-            (DIST / p['file']).write_text(doc.replace('    <!--typical-->\n', ''), encoding='utf8')
-            fp[p['path']] = hashlib.sha1((DIST / p['file']).read_bytes()).hexdigest()[:16]
-            continue
-        g = f' · guaranteed <b>≈ {kina(c["g"])}</b>' if c.get('g') else ''
-        doc = doc.replace('<!--typical-->', f'<p class="typical">{icon("chart")}<span>Typical: <b>≈ {kina(c["cost"])}</b> Kina at proficiency {f["mastery"]}{g}'
-                          f'<span class="muted"> · median of {c["n"]} server{"s" if c["n"] != 1 else ""}, {when}</span></span></p>', 1)
-        doc = doc.replace(f'content="{e(p["description"])}"', f'content="{e(p["description"])} Typical cost: about {kina(c["cost"])} Kina."')
+        doc = doc.replace('<!--typical-->', typical, 1).replace('<!--costfacts-->', costs, 1).replace('<!--regions-->', regions, 1).replace('<ul class="facts"></ul>', '')
+        if c:
+            doc = doc.replace(f'content="{e(p["description"])}"', f'content="{e(p["description"])} Typical cost: about {kina(c["cost"])} Kina."')
         (DIST / p['file']).write_text(doc, encoding='utf8')
         fp[p['path']] = hashlib.sha1((DIST / p['file']).read_bytes()).hexdigest()[:16]   # as build() does
     (DIST / 'pages.json').write_text(json.dumps(fp, separators=(',', ':')), encoding='utf8')
@@ -508,14 +564,7 @@ def popular():
     (DIST / 'popular.json').write_text(json.dumps(pp, separators=(',', ':')), encoding='utf8')
     data = json.load(open(APP / 'data.json', encoding='utf8'))
     items = item_pages(data)
-    # an item's two faction versions (Star / True Dragon Lord ..., recipes 10,000,000 ids apart) count as one
-    name = lambda k: data['items'].get(str(k), [str(k)])[0]
-    by_id = {r['id']: r for r in data['recipes']}
-    twin = {}
-    for r in data['recipes']:
-        o = by_id.get(r['id'] + (10**7 if r['race'] == 'Light' else -10**7))
-        if o and o['race'] != r['race'] and slug_of(name(r['p'])) != slug_of(name(o['p'])):
-            twin[slug_of(name(r['p']))] = slug_of(name(o['p']))
+    twin = twins(data)   # an item's two faction versions count as one
     total, each = {}, {}
     for s, n in pp['items']:
         if s not in items:
@@ -539,9 +588,8 @@ def popular():
              'stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M14 7h7v7"/></svg>')
     row = (f'<nav class="popular" aria-label="Popular items"><span class="lbl">{trend}Popular</span>'
            + ''.join(link(k) for k in top) + '</nav>')
-    # on every calculator page (the app shows it in "specific items" mode), so it's there wherever you land
     fp = json.loads((DIST / 'pages.json').read_text(encoding='utf8'))
-    for p in [*PAGES.values(), *items.values()]:
+    for p in PAGES.values():   # the calculator shows it in "specific items" mode
         f = DIST / p['file']
         f.write_text(f.read_text(encoding='utf8').replace('<!--popular-->', row, 1), encoding='utf8')
         fp[p['path']] = hashlib.sha1(f.read_bytes()).hexdigest()[:16]
