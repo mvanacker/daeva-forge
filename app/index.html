@@ -556,6 +556,7 @@ tr.sheet.conceal>td>*{animation:conceal .16s ease-in forwards}
   </footer>
 </div>
 
+<script src="tip.js" defer></script>
 <script>
 // The game data keeps Aion 1's internal names for two professions; show the in-game ones
 const PROFS = ['Blacksmithing','Tailoring','Jewelcrafting','Alchemy','Cooking'];
@@ -1736,59 +1737,7 @@ function pollPrices(id){
     loadPrices(id);
   }, wait);
 }
-// Item tooltips with the game's own text (fetch_info.py: NC's item API, English). Mouse: hover. Touch: press and hold.
-const GRADE_VAR = {Common: 'common', Rare: 'rare', Epic: 'epic', Legend: 'epic', Unique: 'unique', Heroic: 'heroic', Mythic: 'legend', Ancient: 'legend'};
-const GRADE_NAME = {Legend: 'Legendary'};
-let INFO = null, INFO_P = null, TIP_EL = null, TIP_AT = null, TIP_T = 0, TIP_HOLD = false;
-const infoOf = k => INFO && INFO[String(+k % 1e9)];   // guaranteed (Bound) recipes use the item's id + 1e9
-const loadInfo = () => INFO_P ??= fetch(AT + 'info.json').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => INFO = j);
-function tipHtml(k){
-  const [name, g] = item(k), i = infoOf(k) || {}, grade = g || 'Common';
-  const kind = [GRADE_NAME[grade] || grade, i.c].filter(Boolean).join(' ');
-  const facts = [i.k && i.k.length ? i.k.join(', ') : '', i.r || '', i.l && i.s ? 'Lv ' + i.l : ''].filter(Boolean).join(' · ');
-  return `<div class="th" style="--gc:var(--g-${GRADE_VAR[grade] || 'common'})"><div class="ic">${i.m ? `<img src="${AT}icons/${esc(i.m)}.webp" alt="" width="46" height="46">` : ''}</div>`
-    + `<div><div class="tn">${esc(name)}</div><div class="tc">${esc(kind)}${facts ? ' · ' + esc(facts) : ''}</div></div></div>`
-    + `<div class="tb">${i.s ? `<dl class="ts">${i.s.map(([a, v]) => `<dt>${esc(a)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}`
-    + `${i.d ? `<p class="td">${esc(i.d)}</p>` : ''}${i.o ? `<p class="to">Obtained from: ${esc(i.o.join(', '))}</p>` : ''}</div>`;
-}
-function placeTip(el){
-  const a = el.getBoundingClientRect(), t = TIP_EL.getBoundingClientRect(), m = 8;
-  let x = Math.min(Math.max(m, a.left), innerWidth - t.width - m), y = a.bottom + 6;
-  if(y + t.height > innerHeight - m) y = a.top - t.height - 6 >= m ? a.top - t.height - 6 : Math.max(m, innerHeight - t.height - m);
-  TIP_EL.style.transform = ''; TIP_EL.style.left = x + 'px'; TIP_EL.style.top = y + 'px';
-}
-async function showTip(el){
-  TIP_AT = el; await loadInfo(); if(TIP_AT !== el || !el.isConnected) return;
-  if(!TIP_EL){ TIP_EL = document.body.appendChild(document.createElement('div')); TIP_EL.id = 'tip'; TIP_EL.setAttribute('role', 'tooltip') }
-  TIP_EL.innerHTML = tipHtml(el.dataset.tip); TIP_EL.hidden = false; placeTip(el);
-  requestAnimationFrame(() => TIP_AT === el && TIP_EL.classList.add('on'));
-}
-function hideTip(){ clearTimeout(TIP_T); TIP_AT = null; if(TIP_EL){ TIP_EL.classList.remove('on'); TIP_EL.hidden = true } }
-function tipEvents(){
-  document.addEventListener('pointerover', ev => {
-    if(ev.pointerType !== 'mouse') return;
-    const el = ev.target.closest && ev.target.closest('[data-tip]');
-    if(el === TIP_AT) return;
-    clearTimeout(TIP_T); if(!el){ if(TIP_AT) hideTip(); return }
-    loadInfo(); TIP_T = setTimeout(() => showTip(el), TIP_AT ? 0 : 220);
-  });
-  document.addEventListener('pointerdown', ev => {
-    hideTip(); TIP_HOLD = false; if(ev.pointerType === 'mouse') return;
-    const el = ev.target.closest && ev.target.closest('[data-tip]'); if(!el) return;
-    loadInfo(); const x = ev.clientX, y = ev.clientY;
-    TIP_T = setTimeout(() => { TIP_HOLD = true; showTip(el) }, 450);
-    const off = () => { clearTimeout(TIP_T); removeEventListener('pointerup', off); removeEventListener('pointercancel', off); removeEventListener('pointermove', mv) };
-    const mv = e => { if(Math.hypot(e.clientX - x, e.clientY - y) > 10) off() };
-    addEventListener('pointerup', off); addEventListener('pointercancel', off); addEventListener('pointermove', mv);
-  });
-  // a hold that opened a tooltip isn't also a tap on the row (which would open or fold it)
-  document.addEventListener('click', ev => { if(TIP_HOLD){ TIP_HOLD = false; ev.stopPropagation(); ev.preventDefault() } }, true);
-  document.addEventListener('contextmenu', ev => { if(TIP_HOLD || (ev.target.closest && ev.target.closest('[data-tip]') && matchMedia('(pointer:coarse)').matches)) ev.preventDefault() });
-  addEventListener('scroll', () => TIP_AT && hideTip(), {passive: true});
-  addEventListener('keydown', ev => ev.key === 'Escape' && hideTip());
-}
 async function boot(){
-  tipEvents();
   try{
     S.data = await (await fetch(AT + 'data.json', {cache:'no-cache'})).json();  // recipes, success tables, supply requests
   }catch(e){ $('#rows').innerHTML = '<tr><td colspan="8" class="empty">The recipe data did not load. Reload the page to try again.</td></tr>'; return }

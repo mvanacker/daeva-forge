@@ -2,7 +2,7 @@
 
 Materials carry a description ("desc"); gear has none but has category, class, level and main stats. Results go to
 app/info.json (committed; the page loads it on the first tooltip), keyed by item id, short field names:
-  d desc, c category, r race (omitted for All), l equip level, k classes, s main stats [[name, value], ...], o sources
+  n name, g grade, d desc, c category, r race (omitted for All), l equip level, k classes, s main stats [[name, value], ...], o sources
   m icon file in app/icons/ (the game's icon, shrunk to 96 px WebP so tooltips load fast and visitors never call NC)
 Items already fetched are kept (delete the file to refetch everything).
 
@@ -74,6 +74,9 @@ def main():
                 del v['m']
                 continue
         v['m'] = name[:-5]
+    for k, v in cache.items():   # name and grade too, so pages without data.json can show the tooltip
+        v['n'], v['g'] = data['items'].get(k) or data['items'].get(str(int(k) + 1_000_000_000))
+        v['g'] = v['g'] or 'Common'
     OUT.write_text(json.dumps(dict(sorted(cache.items())), ensure_ascii=False, separators=(',', ':')), encoding='utf8', newline='\n')
     print(f'done: {len(cache)} items, {sum(1 for v in cache.values() if v.get("d"))} with a description', flush=True)
 

@@ -151,7 +151,7 @@ def item_pages(data):
     grade_of = lambda k: data['items'].get(str(k), ['', ''])[1] or 'Common'
     # item names in their rarity colour, as in the calculator; the ones with a page are links
     link = lambda k: (f'<a class="ilink g-{e(grade_of(k))}" href="/item/{slug_of(name(k))}">{e(name(k))}</a>' if slug_of(name(k)) in by
-                      else f'<span class="g-{e(grade_of(k))}">{e(name(k))}</span>')
+                      else f'<span class="g-{e(grade_of(k))}" data-tip="{k}">{e(name(k))}</span>')
     uses, combos = {}, {}   # material -> products made from it; Combo product -> what Combos into it
     for r in recs:
         if r.get('g'):
@@ -199,7 +199,7 @@ def item_pages(data):
         only = f'<span class="tag">{FACTION[next(iter(races))]} only</span>' if len(races) == 1 else ''
         where = ', '.join(dict.fromkeys(PROF_LABEL.get(r['prof'], r['prof']) for r in rs))
         card = (f'<section class="settings itempage" id="itemCard" aria-label="{e(nm)}">\n'
-                f'    <h1 class="card-title"><span><span class="g-{e(grade)}">{e(nm)}</span>: crafting cost</span></h1>\n'
+                f'    <h1 class="card-title"><span><span class="g-{e(grade)}" data-tip="{first['p']}">{e(nm)}</span>: crafting cost</span></h1>\n'
                 f'    {ICONS}\n'   # after the title: a card's first-child title sits flush at the top
                 f'    <p class="lede">{e(where)}{only}</p>\n'
                 '    <div class="itemcost"><!--typical-->'   # hosting.py figures: the typical cost, once a day
@@ -227,6 +227,7 @@ def shell():
     """The app's fonts and stylesheet, its header (without the price status) and its footer, for the plain pages."""
     app = (APP / 'index.html').read_text(encoding='utf8')
     style = app[app.index('<link rel="preconnect"'):app.index('</style>') + 8]
+    style += '<script src="/tip.js" defer></script>'   # item tooltips
     header = app[app.index('<header>'):app.index('</header>') + 9]
     header = re.sub(r'<div class="status".*?</div>', '', header).replace('<h1>', '<p class="h1">').replace('</h1>', '</p>')
     footer = app[app.index('<footer>'):app.index('</footer>') + 9].replace('<p id="dataInfo"></p>', '').replace(' aria-label="Site" hidden', ' aria-label="Site"')
@@ -397,7 +398,7 @@ def build():
     about, doc = prose_page(dict(ABOUT), APP / 'about.html', {'@context': 'https://schema.org', '@type': 'AboutPage', 'url': SITE_URL + '/about',
                             'about': {'@type': 'WebSite', 'name': 'Daeva Forge', 'url': SITE_URL + '/', 'creator': CREATOR}})
     (DIST / about['file']).write_text(doc, encoding='utf8')
-    for f in ('data.json', 'info.json', 'favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'og.png', 'BingSiteAuth.xml'):  # last: Bing Webmaster Tools verification
+    for f in ('data.json', 'info.json', 'tip.js', 'favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'og.png', 'BingSiteAuth.xml'):  # last: Bing Webmaster Tools verification
         shutil.copy(APP / f, DIST / f)
     if (SITE / 'speeds').exists():
         shutil.copytree(SITE / 'speeds', DIST / 'speeds')
@@ -515,7 +516,7 @@ def figures():
     def material(k):
         nm, grade = data['items'].get(str(k), [str(k), 'Common'])
         cls = f'g-{e(grade or "Common")}'
-        return (f'<a class="ilink {cls}" href="/item/{slug_of(nm)}">{e(nm)}</a>' if slug_of(nm) in items else f'<span class="{cls}">{e(nm)}</span>')
+        return (f'<a class="ilink {cls}" href="/item/{slug_of(nm)}">{e(nm)}</a>' if slug_of(nm) in items else f'<span class="{cls}" data-tip="{k}">{e(nm)}</span>')
     how = {'buy': 'bought on the market', 'craft': 'crafted yourself', 'morph': 'morphed'}
     for slug, p in items.items():
         c = f['items'].get(slug)
