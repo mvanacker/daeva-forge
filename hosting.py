@@ -250,8 +250,17 @@ GUIDES = {
 GUIDE_LINK = GUIDES['guaranteed-dragon-lord-recipe']['path']
 
 
+ABOUT = {'path': '/about', 'file': 'about.html', 'title': 'About Daeva Forge: Who Runs It, Data Sources and Privacy',
+         'description': 'Who runs Daeva Forge, the unofficial AION 2 crafting calculator, where its prices and success chances come from, '
+                        'how it is funded, and what it does and does not record about visitors.'}
+
+
 def guide_page(slug):
-    p = dict(GUIDES[slug], file=f'guide/{slug}.html')
+    return prose_page(dict(GUIDES[slug], file=f'guide/{slug}.html'), APP / 'guides' / f'{slug}.html')
+
+
+def prose_page(p, fragment):
+    """A page of text (a guide, /about) in the site's shell."""
     style, header, footer = shell()
     css = ('<style>.guide{display:block;max-width:900px}.guide p,.guide li{line-height:1.6;max-width:80ch}.guide a{color:var(--accent)}'
            '.guide .lede{color:var(--muted);font-size:15px}.guide h2{font:400 22px/1.2 var(--f-display);margin:26px 0 8px;color:var(--ink)}'
@@ -260,7 +269,7 @@ def guide_page(slug):
            + NUMS_CSS + '.guide .btn.go{margin:0 10px 6px 0;text-decoration:none}'
            '@media (max-width:560px){.nums{font-size:12.5px}.nums th,.nums td{padding:5px 4px}}</style>')
     body = (f'{style}{css}<div class="wrap">{header}<article class="settings guide">'
-            + (APP / 'guides' / f'{slug}.html').read_text(encoding='utf8') + f'</article>{footer}</div>')
+            + fragment.read_text(encoding='utf8') + f'</article>{footer}</div>')
     return p, wrap_page(body, plain_head(p))
 
 
@@ -382,6 +391,8 @@ def build():
         g, doc = guide_page(slug)
         (DIST / g['file']).write_text(doc, encoding='utf8')
         guides.append(g)
+    about, doc = prose_page(dict(ABOUT), APP / 'about.html')
+    (DIST / about['file']).write_text(doc, encoding='utf8')
     for f in ('data.json', 'favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'og.png', 'BingSiteAuth.xml'):  # last: Bing Webmaster Tools verification
         shutil.copy(APP / f, DIST / f)
     if (SITE / 'speeds').exists():
@@ -392,14 +403,14 @@ def build():
     (DIST / 'robots.txt').write_text(f'User-agent: *\nDisallow: /api/\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n')
     day = datetime.now(timezone.utc).date().isoformat()
     (DIST / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                                      + ''.join(f'  <url><loc>{SITE_URL}{p["path"]}</loc><lastmod>{day}</lastmod></url>\n' for p in [*PAGES.values(), index, *guides])
+                                      + ''.join(f'  <url><loc>{SITE_URL}{p["path"]}</loc><lastmod>{day}</lastmod></url>\n' for p in [*PAGES.values(), index, *guides, about])
                                       + ''.join(f'  <url><loc>{SITE_URL}{p["path"]}</loc></url>\n' for p in items.values())
                                       + '</urlset>\n')
     (DIST / '_headers').write_text(headers(), encoding='utf8')
     # IndexNow: the key file, and a fingerprint of every page so the next deploy can tell which ones changed
     (DIST / f'{INDEXNOW_KEY}.txt').write_text(INDEXNOW_KEY)
     import hashlib
-    pages = [*PAGES.values(), index, *guides, *items.values()]
+    pages = [*PAGES.values(), index, *guides, about, *items.values()]
     (DIST / 'pages.json').write_text(json.dumps({p['path']: hashlib.sha1((DIST / (p.get('file') or 'items.html')).read_bytes()).hexdigest()[:16]
                                                  for p in pages}, separators=(',', ':')), encoding='utf8')
     print(f'{len(items)} item pages; dist/ ready ({sum(f.stat().st_size for f in DIST.rglob("*") if f.is_file()) // 1024} KB)')
