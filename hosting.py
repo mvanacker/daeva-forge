@@ -397,12 +397,13 @@ def build():
     about, doc = prose_page(dict(ABOUT), APP / 'about.html', {'@context': 'https://schema.org', '@type': 'AboutPage', 'url': SITE_URL + '/about',
                             'about': {'@type': 'WebSite', 'name': 'Daeva Forge', 'url': SITE_URL + '/', 'creator': CREATOR}})
     (DIST / about['file']).write_text(doc, encoding='utf8')
-    for f in ('data.json', 'favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'og.png', 'BingSiteAuth.xml'):  # last: Bing Webmaster Tools verification
+    for f in ('data.json', 'info.json', 'favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'og.png', 'BingSiteAuth.xml'):  # last: Bing Webmaster Tools verification
         shutil.copy(APP / f, DIST / f)
     if (SITE / 'speeds').exists():
         shutil.copytree(SITE / 'speeds', DIST / 'speeds')
     if (APP / 'og').exists():  # the item pages' link-preview images
         shutil.copytree(APP / 'og', DIST / 'og')
+    shutil.copytree(APP / 'icons', DIST / 'icons')  # item tooltips (fetch_info.py)
     # /api/feedback is the feedback form's endpoint, not a page (Search Console listed it as a 405)
     (DIST / 'robots.txt').write_text(f'User-agent: *\nDisallow: /api/\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n')
     day = datetime.now(timezone.utc).date().isoformat()

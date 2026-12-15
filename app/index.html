@@ -126,6 +126,25 @@ tbody tr.rec.open{background:linear-gradient(90deg,var(--accent-soft),rgba(118,1
 tbody tr.locked td{opacity:.6}
 .name{font-weight:500}
 .g-Common{color:var(--g-common)} .g-Rare{color:var(--g-rare)} .g-Epic,.g-Legend{color:var(--g-epic)} .g-Unique{color:var(--g-unique)} .g-Heroic{color:var(--g-heroic)} .g-Mythic,.g-Ancient{color:var(--g-legend)}
+/* item tooltips, after the game's own: dark glass panel, grade-coloured name and icon frame, stats, beige flavour text */
+[data-tip]{cursor:help}
+[data-tip]:hover{text-decoration:underline dotted;text-underline-offset:3px;text-decoration-thickness:1px}
+@media (pointer:coarse){[data-tip]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}}
+#tip{position:fixed;left:0;top:0;z-index:60;width:min(300px,calc(100vw - 16px));pointer-events:none;color:var(--ink);font:12.5px/1.45 var(--f-body);background:linear-gradient(180deg,rgba(30,34,42,.97),rgba(11,13,17,.97));border:1px solid rgba(255,255,255,.16);border-radius:3px;box-shadow:0 10px 30px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.06);opacity:0;transform:translateY(3px);transition:opacity .12s ease,transform .12s ease}
+#tip.on{opacity:1;transform:none}
+#tip[hidden]{display:none}
+#tip .th{display:flex;gap:11px;align-items:center;padding:10px 12px;background:linear-gradient(90deg,color-mix(in srgb,var(--gc) 16%,transparent),transparent 75%);border-bottom:1px solid var(--line)}
+#tip .ic{width:46px;height:46px;flex:none;border:1px solid color-mix(in srgb,var(--gc) 65%,transparent);border-radius:3px;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--gc) 32%,#15171c),#0a0b0e 78%);box-shadow:0 0 10px color-mix(in srgb,var(--gc) 22%,transparent)}
+#tip .ic img{display:block;width:100%;height:100%}
+#tip .tn{font-weight:600;font-size:14px;line-height:1.25;color:var(--gc);text-wrap:balance}
+#tip .tc{color:var(--muted);font-size:12px;margin-top:2px}
+#tip .tb{padding:9px 12px 11px;display:grid;gap:8px}
+#tip .ts{display:grid;grid-template-columns:1fr auto;gap:2px 14px;margin:0}
+#tip .ts dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+#tip .ts dt{color:var(--muted)}
+#tip .td{color:#d8cfb6;margin:0}
+#tip .to{color:var(--dim);font-size:11.5px;margin:0;padding-top:7px;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){#tip{transition:none;transform:none}}
 .sub{display:block;font-size:12px;color:var(--muted);font-weight:400}
 .gain{color:var(--gain)} .loss{color:var(--loss)} .muted{color:var(--muted)}
 .chip{display:inline-block;font:500 11px/1.5 var(--f-body);padding:0 6px;border-radius:2px;border:1px solid var(--line-2);color:var(--muted);margin-left:6px;white-space:nowrap;background:rgba(0,0,0,.2)}
@@ -1074,7 +1093,7 @@ function renderRows(room = 99, pre = null, stacked = false){  // room: optional 
     const showProf = vis.some(c => c.k === 'prof');
     const tone = v => v == null ? '' : v >= 0 ? 'gain' : 'loss';
     const cell = {
-      name: () => `<td>${starBtn(e)}<span class="name g-${esc(g)}">${esc(e.name)}</span>${pageLink(e.r.p)}${e.r.y > 1 ? `<span class="chip">×${e.r.y}</span>` : ''}${chips}<span class="sub">${showProf ? '' : esc(pl(e.r.prof)) + ' ' + (e.s.locked && S.mode === 'single' ? `<span class="loss" title="Your ${esc(pl(e.r.prof))} mastery is ${S.mastery[e.r.prof] || 1}">Lv ${e.r.ml}</span>` : lvText(e.r)) + ' · '}${e.r.combo ? 'Combo ' + e.r.combo.pct + '%: ' + esc(item(e.r.combo.p)[0]) : 'no Combo upgrade'}</span></td>`,
+      name: () => `<td>${starBtn(e)}<span class="name g-${esc(g)}" data-tip="${e.r.p}">${esc(e.name)}</span>${pageLink(e.r.p)}${e.r.y > 1 ? `<span class="chip">×${e.r.y}</span>` : ''}${chips}<span class="sub">${showProf ? '' : esc(pl(e.r.prof)) + ' ' + (e.s.locked && S.mode === 'single' ? `<span class="loss" title="Your ${esc(pl(e.r.prof))} mastery is ${S.mastery[e.r.prof] || 1}">Lv ${e.r.ml}</span>` : lvText(e.r)) + ' · '}${e.r.combo ? 'Combo ' + e.r.combo.pct + '%: ' + esc(item(e.r.combo.p)[0]) : 'no Combo upgrade'}</span></td>`,
       prof: () => `<td>${esc(pl(e.r.prof))}<span class="sub">Lv ${e.r.ml} · you ${S.mastery[e.r.prof] || 1}</span></td>`,
       p: () => `<td class="num">${pct(e.s.p)}</td>`,
       cost: () => `<td class="num">${kina(e.cost)}</td>`,
@@ -1245,7 +1264,7 @@ function treeRows(k, qty, depth, path, stack, ctx){
     if(ctx && cost != null) cost -= ctx.saved - saved0;   // owned materials in this branch
   }
   if(ctx && depth === 0 && cost != null) ctx.sum += cost;
-  const row = (folded, guides, noteGuides) => `<tr class="tree d${Math.min(depth, 6)}${open ? ' foldable' : ''}" data-depth="${depth}"${fold(folded)}><td><span class="tname" style="--d:${depth}">${guides}${caret(folded)}<span><span class="qinline">${fmtQty(need)} × </span><span class="g-${esc(nm[1] || 'Common')}">${esc(nm[0])}</span>${pageLink(k)}${ownInline}</span></span></td><td class="num q">${qtyCell}</td>
+  const row = (folded, guides, noteGuides) => `<tr class="tree d${Math.min(depth, 6)}${open ? ' foldable' : ''}" data-depth="${depth}"${fold(folded)}><td><span class="tname" style="--d:${depth}">${guides}${caret(folded)}<span><span class="qinline">${fmtQty(need)} × </span><span class="g-${esc(nm[1] || 'Common')}" data-tip="${k}">${esc(nm[0])}</span>${pageLink(k)}${ownInline}</span></span></td><td class="num q">${qtyCell}</td>
     <td><div class="opts" role="group" aria-label="Buy, craft or morph ${esc(nm[0])}">${buyOpt}${craftOpt}${morphOpt}${chosen !== 'cheapest' && chosen !== S.sourcing ? '<button type="button" class="chip" data-src="' + k + '" data-v="">reset</button>' : ''}</div></td>
     ${ownCell}<td class="num${depth ? ' muted' : ''}">${cost == null ? '–' : kina(cost)}</td></tr>`
     + (open ? `<tr class="tnote foldable" data-depth="${depth}"${fold(folded)}><td colspan="${ctx ? 5 : 4}"><span class="tindent" style="--d:${depth}">${noteGuides}${note}${folded ? ` · ${kids.length} material${kids.length === 1 ? '' : 's'} hidden` : ''}</span></td></tr>` : '');
@@ -1717,7 +1736,59 @@ function pollPrices(id){
     loadPrices(id);
   }, wait);
 }
+// Item tooltips with the game's own text (fetch_info.py: NC's item API, English). Mouse: hover. Touch: press and hold.
+const GRADE_VAR = {Common: 'common', Rare: 'rare', Epic: 'epic', Legend: 'epic', Unique: 'unique', Heroic: 'heroic', Mythic: 'legend', Ancient: 'legend'};
+const GRADE_NAME = {Legend: 'Legendary'};
+let INFO = null, INFO_P = null, TIP_EL = null, TIP_AT = null, TIP_T = 0, TIP_HOLD = false;
+const infoOf = k => INFO && INFO[String(+k % 1e9)];   // guaranteed (Bound) recipes use the item's id + 1e9
+const loadInfo = () => INFO_P ??= fetch(AT + 'info.json').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => INFO = j);
+function tipHtml(k){
+  const [name, g] = item(k), i = infoOf(k) || {}, grade = g || 'Common';
+  const kind = [GRADE_NAME[grade] || grade, i.c].filter(Boolean).join(' ');
+  const facts = [i.k && i.k.length ? i.k.join(', ') : '', i.r || '', i.l && i.s ? 'Lv ' + i.l : ''].filter(Boolean).join(' · ');
+  return `<div class="th" style="--gc:var(--g-${GRADE_VAR[grade] || 'common'})"><div class="ic">${i.m ? `<img src="${AT}icons/${esc(i.m)}.webp" alt="" width="46" height="46">` : ''}</div>`
+    + `<div><div class="tn">${esc(name)}</div><div class="tc">${esc(kind)}${facts ? ' · ' + esc(facts) : ''}</div></div></div>`
+    + `<div class="tb">${i.s ? `<dl class="ts">${i.s.map(([a, v]) => `<dt>${esc(a)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}`
+    + `${i.d ? `<p class="td">${esc(i.d)}</p>` : ''}${i.o ? `<p class="to">Obtained from: ${esc(i.o.join(', '))}</p>` : ''}</div>`;
+}
+function placeTip(el){
+  const a = el.getBoundingClientRect(), t = TIP_EL.getBoundingClientRect(), m = 8;
+  let x = Math.min(Math.max(m, a.left), innerWidth - t.width - m), y = a.bottom + 6;
+  if(y + t.height > innerHeight - m) y = a.top - t.height - 6 >= m ? a.top - t.height - 6 : Math.max(m, innerHeight - t.height - m);
+  TIP_EL.style.transform = ''; TIP_EL.style.left = x + 'px'; TIP_EL.style.top = y + 'px';
+}
+async function showTip(el){
+  TIP_AT = el; await loadInfo(); if(TIP_AT !== el || !el.isConnected) return;
+  if(!TIP_EL){ TIP_EL = document.body.appendChild(document.createElement('div')); TIP_EL.id = 'tip'; TIP_EL.setAttribute('role', 'tooltip') }
+  TIP_EL.innerHTML = tipHtml(el.dataset.tip); TIP_EL.hidden = false; placeTip(el);
+  requestAnimationFrame(() => TIP_AT === el && TIP_EL.classList.add('on'));
+}
+function hideTip(){ clearTimeout(TIP_T); TIP_AT = null; if(TIP_EL){ TIP_EL.classList.remove('on'); TIP_EL.hidden = true } }
+function tipEvents(){
+  document.addEventListener('pointerover', ev => {
+    if(ev.pointerType !== 'mouse') return;
+    const el = ev.target.closest && ev.target.closest('[data-tip]');
+    if(el === TIP_AT) return;
+    clearTimeout(TIP_T); if(!el){ if(TIP_AT) hideTip(); return }
+    loadInfo(); TIP_T = setTimeout(() => showTip(el), TIP_AT ? 0 : 220);
+  });
+  document.addEventListener('pointerdown', ev => {
+    hideTip(); TIP_HOLD = false; if(ev.pointerType === 'mouse') return;
+    const el = ev.target.closest && ev.target.closest('[data-tip]'); if(!el) return;
+    loadInfo(); const x = ev.clientX, y = ev.clientY;
+    TIP_T = setTimeout(() => { TIP_HOLD = true; showTip(el) }, 450);
+    const off = () => { clearTimeout(TIP_T); removeEventListener('pointerup', off); removeEventListener('pointercancel', off); removeEventListener('pointermove', mv) };
+    const mv = e => { if(Math.hypot(e.clientX - x, e.clientY - y) > 10) off() };
+    addEventListener('pointerup', off); addEventListener('pointercancel', off); addEventListener('pointermove', mv);
+  });
+  // a hold that opened a tooltip isn't also a tap on the row (which would open or fold it)
+  document.addEventListener('click', ev => { if(TIP_HOLD){ TIP_HOLD = false; ev.stopPropagation(); ev.preventDefault() } }, true);
+  document.addEventListener('contextmenu', ev => { if(TIP_HOLD || (ev.target.closest && ev.target.closest('[data-tip]') && matchMedia('(pointer:coarse)').matches)) ev.preventDefault() });
+  addEventListener('scroll', () => TIP_AT && hideTip(), {passive: true});
+  addEventListener('keydown', ev => ev.key === 'Escape' && hideTip());
+}
 async function boot(){
+  tipEvents();
   try{
     S.data = await (await fetch(AT + 'data.json', {cache:'no-cache'})).json();  // recipes, success tables, supply requests
   }catch(e){ $('#rows').innerHTML = '<tr><td colspan="8" class="empty">The recipe data did not load. Reload the page to try again.</td></tr>'; return }
