@@ -225,7 +225,7 @@ def shell():
     style = app[app.index('<link rel="preconnect"'):app.index('</style>') + 8]
     header = app[app.index('<header>'):app.index('</header>') + 9]
     header = re.sub(r'<div class="status".*?</div>', '', header).replace('<h1>', '<p class="h1">').replace('</h1>', '</p>')
-    footer = app[app.index('<footer>'):app.index('</footer>') + 9].replace('<p id="dataInfo"></p>', '').replace(' id="guideLine" hidden', '')
+    footer = app[app.index('<footer>'):app.index('</footer>') + 9].replace('<p id="dataInfo"></p>', '').replace(' aria-label="Site" hidden', ' aria-label="Site"')
     return style, header, footer
 
 
@@ -287,7 +287,6 @@ NUMS_CSS = ('.nums{width:100%;border-collapse:collapse;font-size:13.5px;font-var
 
 def item_page(p):
     style, header, footer = shell()
-    footer = re.sub(r'\s*<p id="guideLine".*?</p>|\s*<p><a class="guidechip".*?</p>', '', footer, flags=re.S)  # the items it's about have their own link
     url = SITE_URL + p['path']
     ld = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
         {'@type': 'ListItem', 'position': 1, 'name': 'Daeva Forge', 'item': SITE_URL + '/'},

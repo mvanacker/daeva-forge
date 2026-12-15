@@ -286,6 +286,9 @@ button.chip.nudgechip{font:500 11px/1.5 var(--f-body);cursor:pointer}
 footer{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:12px}
 footer p{margin:0}
 footer a{color:var(--accent)}
+footer .footnav{display:flex;flex-wrap:wrap;gap:2px 20px;font-size:13px;margin-bottom:4px}
+footer .footnav a{color:var(--ink);text-decoration:none;padding:4px 0}
+footer .footnav a:hover{color:var(--accent);text-decoration:none}
 .empty{padding:28px;text-align:center;color:var(--muted)}
 .h1 .beta,header h1 .beta{font:600 11px/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);border:1px solid rgba(95,214,232,.45);border-radius:2px;padding:3px 6px 2px;margin-left:6px;vertical-align:middle;position:relative;top:-3px}
 .pill.unofficial{color:var(--muted);border-style:dashed;font-size:11.5px;letter-spacing:.04em}
@@ -527,10 +530,9 @@ tr.sheet.conceal>td>*{animation:conceal .16s ease-in forwards}
   </section>
 
   <footer>
+    <nav class="footnav" id="footNav" aria-label="Site" hidden><a href="/">Calculator</a><a href="/profit">Craft for profit</a><a href="/items">All items</a><a href="/guide/guaranteed-dragon-lord-recipe">Guaranteed or old recipe?</a><a href="/about">About and privacy</a></nav>
     <p>Data: recipes and vendor prices from <a href="https://aion2hub.com/tools/crafting-calculator" target="_blank" rel="noopener">AION2 Hub</a>, success chances from <a href="https://probability.plaync.com/aion2/index" target="_blank" rel="noopener">NC's probability disclosure</a> and <a href="https://gamewith.ai/aion2/en" target="_blank" rel="noopener">GameWith</a>, supply requests from <a href="https://wikily.gg/aion-2" target="_blank" rel="noopener">wikily</a>, prices from <a href="https://aion2.exchange/" target="_blank" rel="noopener">Aion2Market</a>.</p>
-    <p id="guideLine" hidden><a class="guidechip" href="/guide/guaranteed-dragon-lord-recipe"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5zM12 6v13.5"/></svg>Guide: guaranteed or old Dragon Lord recipe?</a></p>
     <p id="dataInfo"></p>
-    <p><a href="/about">About, data sources and privacy</a></p>
     <p class="legal">Unofficial fan site. Not affiliated with, endorsed or sponsored by NCSOFT. AION, AION 2 and NCSOFT are trademarks of NCSOFT Corporation; all other trademarks are the property of their respective owners.</p>
   </footer>
 </div>
@@ -1730,7 +1732,7 @@ async function boot(){
     }catch(e){}
   }
   setInterval(statusBar, 6e4);  // keep "updated X min ago" current
-  $('#allItemsBtn').hidden = $('#guideLine').hidden = !S.hosted;  // the item pages and guides are on the hosted site only
+  $('#allItemsBtn').hidden = $('#footNav').hidden = !S.hosted;  // the item pages and guides are on the hosted site only
   if(!LINKS()) $('#homeLink').removeAttribute('href');  // the claude.ai copy has no home page to go to
   buildSettings(); foldCards(); indexRecipes(); serverPicker(); feedbackForm();
   // the first drawing waits for the prices, so the list doesn't flash "price missing"
