@@ -206,7 +206,7 @@ tr.sheet>td{background:rgba(5,6,9,.55);padding:0;border-bottom:1px solid var(--a
 .g.h.leaf{width:calc(var(--step) + var(--cw) / 2 - 2px)}
 .sheetin tr.tree:not(.d0) td{font-size:13px}
 .sheetin tr.tree:not(.d0){background:rgba(0,0,0,.18)}
-.tname{display:inline-flex;align-items:flex-start;gap:4px}
+.tname{display:inline-flex;align-items:flex-start;gap:4px;vertical-align:top}  /* top: its baseline comes from the empty caret spacer, which pushed caret-less rows ~7px low */
 .fold{font:inherit;font-size:13px;line-height:1.4;border:0;background:transparent;color:var(--cyan);cursor:pointer;padding:0;width:var(--cw);flex:0 0 var(--cw);text-align:center}
 .sheetin tr.foldable{cursor:pointer}
 .sheetin tr.foldable:hover .fold{color:#fff}

@@ -299,6 +299,7 @@ def item_page(p):
         {'@type': 'ListItem', 'position': 3, 'name': p['name'], 'item': url}]}
     css = ('<style>' + NUMS_CSS + '.itempage{max-width:900px}.itempage h1.card-title{font-size:20px;letter-spacing:.02em;text-transform:none}'
            '.crumbs{margin:0;font-size:13px;color:var(--muted)}.crumbs a{color:var(--accent)}.itempage .typical{margin:0;font-size:13px}'
+           '.itempage .typical .ico{margin-top:10px}'   # centred on the first line, which the 21px number makes 31.5px tall
            '.itempage .typical b{font-size:21px}.itempage .typical .sub{display:block;margin-top:2px}.itempage .typical .sub b{font-size:inherit}'
            '.itempage a.btn.go{color:#fff;text-decoration:none}.itempage .nums{max-width:640px}'
            '@media (max-width:560px){.nums{font-size:12.5px}.nums th,.nums td{padding:5px 4px}.itempage a.btn.go{margin-left:0;width:100%;justify-content:center;box-sizing:border-box}}</style>')
