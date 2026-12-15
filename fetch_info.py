@@ -8,7 +8,7 @@ Items already fetched are kept (delete the file to refetch everything).
 
 Usage: python fetch_info.py [--delay 0.3]
 """
-import io, json, sys, time, urllib.request
+import html, io, json, re, sys, time, urllib.request
 from PIL import Image
 from pathlib import Path
 
@@ -29,17 +29,29 @@ def slim(j):
     return {k: v for k, v in out.items() if v}
 
 
+def from_hub(k):
+    """aion2hub's item page, for items NC's API doesn't know (it answers id 0, e.g. Balaur's Essence 600590001)."""
+    page = urllib.request.urlopen(urllib.request.Request(f'https://aion2hub.com/database/items/{k}', headers=UA), timeout=20).read().decode('utf8', 'replace')
+    m = re.search(r'<meta name="description" content="[^"]*? (?:Common|Rare|Legendary|Epic|Unique|Heroic|Mythic) (.*?) in AION 2\. ([^"]*)"', page)
+    if not m:
+        return {}
+    srcs = [html.unescape(t) for t in re.findall(r'tracking-\[0\.15em\]" style="[^"]*">([^<]+)</span>', page)]
+    out = {'c': html.unescape(m.group(1)), 'd': html.unescape(m.group(2)).strip(), 'o': [x for x in srcs if x != 'Used in Crafting']}
+    return {k: v for k, v in out.items() if v}
+
+
 def main():
     delay = float(sys.argv[sys.argv.index('--delay') + 1]) if '--delay' in sys.argv else 0.3
     data = json.load(open(ROOT / 'app' / 'data.json', encoding='utf8'))
     keys = sorted({int(k) % 1_000_000_000 for k in data['items']})
     cache = json.load(open(OUT, encoding='utf8')) if OUT.exists() else {}
-    todo = [k for k in keys if 'm' not in cache.get(str(k), {})]   # new items, and any whose icon failed
+    todo = [k for k in keys if not {'m', 'c'} <= set(cache.get(str(k), {}))]   # new items, and any whose icon or text failed
     print(f'{len(keys)} items, {len(todo)} to fetch', flush=True)
     for n, k in enumerate(todo, 1):
         try:
             req = urllib.request.Request(f'https://aion2.plaync.com/api/gameconst/item?id={k}&enchantLevel=0&lang=en', headers=UA)
-            cache[str(k)] = slim(json.loads(urllib.request.urlopen(req, timeout=20).read().decode('utf8')))
+            j = json.loads(urllib.request.urlopen(req, timeout=20).read().decode('utf8'))
+            cache[str(k)] = slim(j) if j.get('id') else {**from_hub(k), 'm': cache.get(str(k), {}).get('m', '')}
         except Exception as e:
             print(k, str(e)[:80], flush=True)
         if n % 50 == 0:
