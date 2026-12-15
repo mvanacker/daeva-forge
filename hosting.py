@@ -66,6 +66,10 @@ def wrap_page(body, head=''):
             + head + '<style>body{margin:0}[hidden]{display:none!important}</style></head><body>' + body + '</body></html>')
 
 
+# Who runs the site, as on /about and the Ko-fi page, so Google can connect the name to them
+CREATOR = {'@type': 'Person', 'name': 'Mawreez', 'url': 'https://daevaforge.com/about', 'sameAs': ['https://ko-fi.com/daevaforge']}
+
+
 def page(p):
     """One calculator page: its own title, description, canonical address, link-preview card and structured data."""
     e = lambda s: html.escape(s, quote=True)
@@ -80,7 +84,7 @@ def page(p):
            'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'}}]
     if p['path'] == '/':  # the site's name in Google results
         ld.append({'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'Daeva Forge',
-                   'alternateName': ['DaevaForge', 'daevaforge.com'], 'url': SITE_URL + '/'})
+                   'alternateName': ['DaevaForge', 'daevaforge.com'], 'url': SITE_URL + '/', 'creator': CREATOR})
     head = (f'<title>{e(p["title"])}</title><meta name="description" content="{e(p["description"])}">'
             f'<link rel="canonical" href="{url}">'
             '<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml">'
@@ -259,7 +263,7 @@ def guide_page(slug):
     return prose_page(dict(GUIDES[slug], file=f'guide/{slug}.html'), APP / 'guides' / f'{slug}.html')
 
 
-def prose_page(p, fragment):
+def prose_page(p, fragment, ld=None):
     """A page of text (a guide, /about) in the site's shell."""
     style, header, footer = shell()
     css = ('<style>.guide{display:block;max-width:900px}.guide p,.guide li{line-height:1.6;max-width:80ch}.guide a{color:var(--accent)}'
@@ -270,7 +274,7 @@ def prose_page(p, fragment):
            '@media (max-width:560px){.nums{font-size:12.5px}.nums th,.nums td{padding:5px 4px}}</style>')
     body = (f'{style}{css}<div class="wrap">{header}<article class="settings guide">'
             + fragment.read_text(encoding='utf8') + f'</article>{footer}</div>')
-    return p, wrap_page(body, plain_head(p))
+    return p, wrap_page(body, plain_head(p) + (f'<script type="application/ld+json">{json.dumps(ld)}</script>' if ld else ''))
 
 
 # Links made before 2026-12-14 (/item/<name>?server=...) opened the calculator on that page: send them there still.
@@ -390,7 +394,8 @@ def build():
         g, doc = guide_page(slug)
         (DIST / g['file']).write_text(doc, encoding='utf8')
         guides.append(g)
-    about, doc = prose_page(dict(ABOUT), APP / 'about.html')
+    about, doc = prose_page(dict(ABOUT), APP / 'about.html', {'@context': 'https://schema.org', '@type': 'AboutPage', 'url': SITE_URL + '/about',
+                            'about': {'@type': 'WebSite', 'name': 'Daeva Forge', 'url': SITE_URL + '/', 'creator': CREATOR}})
     (DIST / about['file']).write_text(doc, encoding='utf8')
     for f in ('data.json', 'favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'og.png', 'BingSiteAuth.xml'):  # last: Bing Webmaster Tools verification
         shutil.copy(APP / f, DIST / f)
