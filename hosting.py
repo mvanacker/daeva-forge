@@ -13,8 +13,8 @@ GitHub Actions runs `build` + `prices` and deploys dist/ every hour, started at 
 (Aion2Market captures at about :07-:11), with GitHub's own late schedule as a fallback; `speeds` runs once a day, so every server's sale speeds refresh weekly. Recipes, success
 tables and supply requests change rarely: rebuild app/data.json locally with build_data.py and commit it.
 
-Aion2Market hasn't answered our request (2026-10-20), so we keep our load on it low and identifiable: one
-request per server per hour, spaced out, and a User-Agent saying who we are and how to reach us.
+Aion2Market's owner (Mythic) is okay with our use of its prices (2026-12-15). We keep our load on it low and
+identifiable: one request per server per hour, spaced out, and a User-Agent saying who we are and how to reach us.
 """
 import html, json, re, shutil, sys, time
 from datetime import datetime, timezone
