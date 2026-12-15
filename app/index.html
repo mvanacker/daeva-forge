@@ -1759,6 +1759,8 @@ async function boot(){
     await (LIVE ? loadLive : loadHosted)(id, remember);
   }
   else { statusBar(); render() }
+  // /#feedback (the About page links it): the card shows and the list fills in only now, too late for the browser's own jump
+  if(location.hash === '#feedback' && !$('#feedback').hidden) scrollTo(0, $('#feedback').getBoundingClientRect().top + scrollY - 12);
   serverNudge();
 }
 boot();
