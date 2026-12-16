@@ -17,6 +17,8 @@ def get(url):
 
 
 def main():
+    from datetime import datetime, timezone
+    print(f'UTC {datetime.now(timezone.utc):%Y-%m-%d %H:%M}')  # the time for the watcher's notes, so it needs no separate command
     try:
         page = get('https://aion2hub.com/tools/crafting-calculator')
         for chunk in sorted(set(re.findall(r'/_next/static/chunks/[a-z0-9_-]+\.js', page))):
