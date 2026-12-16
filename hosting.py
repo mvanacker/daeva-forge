@@ -331,6 +331,7 @@ def items_page(items):
             '<section class="settings intro allitems"><h1 class="card-title">All craftable items</h1>'
             f'<p>Every item Daeva Forge can price, {len(items)} in all, by profession, highest level first. Each page shows the recipe '
             'and what one costs to craft on your server. Or go back to the <a href="/">calculator</a>.</p>'
+            '<p>Season 2: the Noble Dragon, Horned Dragon and gauntlet recipes will be added once their recipe data is out.</p>'
             f'<p>Dragon Lord gear: <a href="{GUIDE_LINK}">guaranteed or old recipe?</a></p>'
             '<div class="seg" role="group" aria-label="Faction"><button type="button" data-v="Elyos">Elyos</button>'
             '<button type="button" data-v="Asmodian">Asmodian</button><button type="button" data-v="">Both</button></div></section>'
