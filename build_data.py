@@ -84,6 +84,16 @@ def add_transfer(rec, code, key):
         rec['alias'] = key(m.group(1) + 'Combo_001' + m.group(3))
 
 
+# Asmodian recipes take Asvata logs where Elyos ones take Yggdrasil (the next item id). aion2hub lists Yggdrasil for the
+# Asmodian Dark and Ebony bow and staff transfer steps; the game asks for Radiant Asvata Log (the user, in-game, 2026-12-16).
+YGG_TO_ASVATA = {610650011: 610650012, 610650013: 610650014, 610650015: 610650016, 610650017: 610650018}
+
+
+def fix_logs(rec):
+    if rec['race'] == 'Dark':
+        rec['c'] = [[YGG_TO_ASVATA.get(k, k), q] for k, q in rec['c']]
+
+
 # Guaranteed Dragon Lord crafts (Nov 4 2026 patch): every ordinary True/Star Dragon Lord craft got a twin recipe with
 # the same materials and mastery level (the user, in-game, 2026-11-08) that always succeeds, never Combos and makes
 # Bound gear. aion2hub predates it, so it's added here (`g`; id offset by 1e9 to stay unique).
@@ -111,6 +121,7 @@ def main():
                'combo': {'p': key(r['combo']['p']), 'pct': r['combo']['pct']} if r.get('combo') else None,
                'c': [[key(c['i']), c['q']] for c in r['c']]}
         add_transfer(rec, r['p'], key)
+        fix_logs(rec)
         recipes.append(rec)
         if (twin := guaranteed(rec, r['p'])):
             recipes.append(twin)
