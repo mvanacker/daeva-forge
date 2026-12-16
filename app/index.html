@@ -1129,7 +1129,7 @@ function renderRows(room = 99, pre = null, stacked = false){  // room: optional 
   const pinned = pin ? rows.filter(pinHit).sort((a, b) => is(b.r.p) - is(a.r.p)) : [];  // its own recipes first
   const starred = FAVS.size ? rows.filter(e => FAVS.has(favKey(e.r)) && !pinned.includes(e)) : [];
   const rest = pinned.length || starred.length ? rows.filter(e => !pinned.includes(e) && !starred.includes(e)) : rows;
-  const tiers = rest.some(e => e.r.tr || e.r.g) ? ['5', '4', '3', '2', '1', 'g', 'rest'] : null;
+  const tiers = rest.some(e => e.r.tr || e.r.g) ? ['7', '6', '5', '4', '3', '2', '1', 'g', 'rest'] : null;
   const groupOf = e => e.r.tr ? String(e.r.tr) : e.r.g ? 'g' : 'rest';
   const pinHtml = !pinned.length ? '' : `<tr class="grp pin"><td colspan="${cols}"><button type="button" data-grp="pin" aria-expanded="${!PIN_FOLDED}"><span class="fold">${PIN_FOLDED ? '▸' : '▾'}</span>${esc(S.pin)} and related<span class="muted">${pinned.length} recipe${pinned.length === 1 ? '' : 's'}</span></button></td></tr>`
     + (PIN_FOLDED ? '' : pinned.map(rowHtml).join(''));
@@ -1140,7 +1140,7 @@ function renderRows(room = 99, pre = null, stacked = false){  // room: optional 
     const rs = rest.filter(e => groupOf(e) === t);
     if(!rs.length) return '';
     const folded = tierFolded(t, q);
-    return `<tr class="grp"><td colspan="${cols}"><button type="button" data-grp="${t}" aria-expanded="${!folded}"><span class="fold">${folded ? '▸' : '▾'}</span>${t === 'rest' ? 'Other recipes' : t === 'g' ? 'Guaranteed crafts · item level 62' : 'Transfer crafts · item level ' + (62 + 8 * t)}<span class="muted">${rs.length} recipe${rs.length === 1 ? '' : 's'}</span></button></td></tr>`
+    return `<tr class="grp"><td colspan="${cols}"><button type="button" data-grp="${t}" aria-expanded="${!folded}"><span class="fold">${folded ? '▸' : '▾'}</span>${t === 'rest' ? 'Other recipes' : t === 'g' ? 'Guaranteed crafts · item level 62' : 'Transfer crafts · item level ' + levelOf({tr: +t})}<span class="muted">${rs.length} recipe${rs.length === 1 ? '' : 's'}</span></button></td></tr>`
       + (folded ? '' : rs.map(rowHtml).join(''));
   }).join(''));
   summary(rows);
