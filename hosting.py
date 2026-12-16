@@ -105,7 +105,6 @@ def page(p):
 QUEST_TOOL = re.compile(r'^(Novice|Professional) .+ \(Bound\)$')   # as in app/index.html
 PROF_LABEL = {'Tailoring': 'Armorsmithing', 'Jewelcrafting': 'Handicrafting'}
 FACTION = {'Light': 'Elyos', 'Dark': 'Asmodian'}
-MAX_USES = 24
 # the card's icons: drawn once per page, used as <svg class="ico"><use href="#i-name"/></svg> 
 _ICON_PATHS = {
     'hammer': 'M13 5l6 6-2.5 2.5-6-6zM10.5 9.5L4 16l4 4 6.5-6.5',
@@ -149,20 +148,40 @@ def item_pages(data):
     for r in recs:
         by.setdefault(slug_of(name(r['p'])), []).append(r)
     grade_of = lambda k: data['items'].get(str(k), ['', ''])[1] or 'Common'
-    uses, combos = {}, {}   # material -> products made from it; Combo product -> what Combos into it
+    combos = {}   # Combo product -> what Combos into it
     users, mat_keys = {}, {}   # material -> the recipes using it; materials without a recipe -> their item key
     for r in recs:
         if r.get('g'):
             continue
         for k, _ in r['c']:
             s = slug_of(name(k))
-            uses.setdefault(s, set()).add(r['p'])
             users.setdefault(s, []).append(r)
             if s not in by:
                 mat_keys.setdefault(s, k)
     # item names in their rarity colour, as in the calculator; the ones with a page are links (app/index.html's pageLink)
     link = lambda k: (f'<a class="ilink g-{e(grade_of(k))}" href="/item/{slug_of(name(k))}">{e(name(k))}</a>' if slug_of(name(k)) in by or slug_of(name(k)) in mat_keys
                       else f'<span class="g-{e(grade_of(k))}" data-tip="{k}">{e(name(k))}</span>')
+
+    def used_in(slug):
+        """(how many items, the "Used in" section): every item crafted with it, by profession, highest level first."""
+        groups = {}
+        for r in users.get(slug, ()):
+            prof = PROF_LABEL.get(r['prof'], r['prof'])
+            lv = (2000 + r['tr'], 'transfer') if r.get('tr') else (r['ml'], f'Lv {r["ml"]}')
+            g = groups.setdefault(prof, {})
+            s = slug_of(name(r['p']))
+            if s not in g or lv[0] < g[s][0][0]:
+                g[s] = (lv, r['p'], r['race'] if len({x['race'] for x in by.get(s, [r])}) == 1 else None)
+        n = sum(len(g) for g in groups.values())
+        if not n:
+            return 0, ''
+        return n, (f'    <h2 class="rcp-title">Used in <span class="muted">{n} item{"s" if n != 1 else ""}</span></h2>\n' + ''.join(
+            f'    <h3 class="uses-h">{icon("hammer")}{e(prof)} <span class="muted">{len(g)}</span></h3>\n    <ul class="uses">'
+            + ''.join(f'<li>{link(p)}<span class="lv">{lv[1]}{" · " + FACTION[race] if race else ""}</span></li>'
+                      for lv, p, race in sorted(g.values(), key=lambda x: (-x[0][0], name(x[1]))))
+            + '</ul>\n'
+            for prof, g in sorted(groups.items(), key=lambda x: -len(x[1]))))
+
     for r in recs:
         if r.get('g'):
             continue
@@ -197,10 +216,6 @@ def item_pages(data):
                          f'same materials, 100%, no Combo, Bound <a class="guidechip" href="{GUIDE_LINK}">{icon("book")}Which to use?</a></span></li>')
         if slug in combos:
             facts.append(f'<li>{icon("spark")}<span><b>Combo from</b> ' + ', '.join(link(k) for k in sorted(combos[slug], key=name)) + '</span></li>')
-        used = sorted({slug_of(name(k)): k for k in uses.get(slug, ())}.values(), key=name)
-        if used:
-            more = f' +{len(used) - MAX_USES} more' if len(used) > MAX_USES else ''
-            facts.append(f'<li>{icon("arrow")}<span><b>Used in</b> ' + ', '.join(link(k) for k in used[:MAX_USES]) + more + '</span></li>')
         if twin.get(slug) in by:
             t = by[twin[slug]][0]
             facts.append(f'<li>{icon("swap")}<span><b>{FACTION[t["race"]]} version</b> {link(t["p"])}</span></li>')
@@ -216,6 +231,7 @@ def item_pages(data):
                 + ''.join(blocks)
                 + f'    <ul class="facts"><!--costfacts-->{"".join(facts)}</ul>\n'
                 + '    <!--regions-->\n'
+                + used_in(slug)[1]
                 + '  </section>')
         prof = PROF_LABEL.get(first['prof'], first['prof'])
         level = 'transfer crafting' if first.get('tr') else f'Lv {first["ml"]}'
@@ -240,22 +256,7 @@ def item_pages(data):
             facts.append(f'<li>{icon("box")}<span><b>Sold by</b> the {e(who)} in {e(where)} for {kina(cost)} Kina</span></li>')
         elif i.get('o'):   # (the game's text says "Merchant NPC" for the vendor ones)
             facts.append(f'<li>{icon("spark")}<span><b>Obtained from</b> {e(", ".join(i["o"]))}</span></li>')
-        # the recipes using it, by profession, highest level first; one line per product
-        groups = {}
-        for r in users[slug]:
-            prof = PROF_LABEL.get(r['prof'], r['prof'])
-            lv = (2000 + r['tr'], 'transfer') if r.get('tr') else (r['ml'], f'Lv {r["ml"]}')
-            g = groups.setdefault(prof, {})
-            s = slug_of(name(r['p']))
-            if s not in g or lv[0] < g[s][0][0]:
-                g[s] = (lv, r['p'], r['race'] if len({x['race'] for x in by.get(s, [r])}) == 1 else None)
-        n = sum(len(g) for g in groups.values())
-        blocks = ''.join(
-            f'    <h3 class="uses-h">{icon("hammer")}{e(prof)} <span class="muted">{len(g)}</span></h3>\n    <ul class="uses">'
-            + ''.join(f'<li>{link(p)}<span class="lv">{lv[1]}{" · " + FACTION[race] if race else ""}</span></li>'
-                      for lv, p, race in sorted(g.values(), key=lambda x: (-x[0][0], name(x[1]))))
-            + '</ul>\n'
-            for prof, g in sorted(groups.items(), key=lambda x: -len(x[1])))
+        n, blocks = used_in(slug)
         races = {r['race'] for r in users[slug]}
         kind = i.get('c') or 'Material'
         card = (f'<section class="settings itempage" id="itemCard" aria-label="{e(nm)}">\n'
@@ -267,7 +268,6 @@ def item_pages(data):
                 + '    <div class="itemcost"><!--typical--></div>\n'
                 + (f'    <ul class="facts">{"".join(facts)}</ul>\n' if facts else '')
                 + '    <!--regions-->\n'
-                + f'    <h2 class="rcp-title">Used in <span class="muted">{n} item{"s" if n != 1 else ""}</span></h2>\n'
                 + blocks
                 + '  </section>')
         out[slug] = {'file': f'item/{slug}.html', 'path': f'/item/{slug}', 'name': nm, 'tagline': 'AION 2 crafting calculator', 'mat': k,
