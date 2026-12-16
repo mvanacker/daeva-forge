@@ -1570,7 +1570,11 @@ function buildSettings(){
   let t; $('#q').addEventListener('input', ev => { clearTimeout(t); t = setTimeout(() => { S.q = ev.target.value; render() }, 120) });
   $('#thead').addEventListener('click', ev => {
     const th = ev.target.closest('th[data-k]'); if(!th) return;
-    const k = th.dataset.k; S.sort = {k, dir: S.sort.k === k ? -S.sort.dir : (k === 'name' || k === 'prof' ? 1 : -1)}; store.set(sortKey(), S.sort); render();
+    // clicks cycle: first direction, the other direction, then back to the default order (which may have no column)
+    const k = th.dataset.k, first = k === 'name' || k === 'prof' ? 1 : -1, def = defaultSort(S.mode);
+    const cur = S.sort, isDef = cur.k === def.k && cur.dir === def.dir;
+    S.sort = cur.k !== k ? {k, dir: first} : isDef || cur.dir === first ? {k, dir: -cur.dir} : def;
+    store.set(sortKey(), S.sort); render();
   });
   let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => S.data && render(), 150) });
   // Columns menu
