@@ -256,8 +256,8 @@ span.ownx{display:inline-block;cursor:default}
 .itempage p,.itempage ul{margin:10px 0;line-height:1.5}
 .settings>:last-child{margin-bottom:0}  /* content ends 14px above the bottom, as in the foldable cards */
 /* links: the accent colour with a soft underline that brightens on hover; item names keep their rarity colour */
-.itempage a,footer a,.howto a,.guide a,.intro a{color:var(--accent);text-decoration:underline;text-decoration-color:rgba(159,212,255,.3);text-underline-offset:3px;transition:color .18s ease,text-decoration-color .18s ease}
-.itempage a:hover,footer a:hover,.howto a:hover,.guide a:hover,.intro a:hover{color:#fff;text-decoration-color:currentColor}
+.itempage a,footer a,.howto a,.guide a,.intro a,.season p a{color:var(--accent);text-decoration:underline;text-decoration-color:rgba(159,212,255,.3);text-underline-offset:3px;transition:color .18s ease,text-decoration-color .18s ease}
+.itempage a:hover,footer a:hover,.howto a:hover,.guide a:hover,.intro a:hover,.season p a:hover{color:#fff;text-decoration-color:currentColor}
 .itempage a.ilink,.guide a.ilink{color:inherit;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent)}
 .itempage a.ilink:hover,.guide a.ilink:hover{filter:brightness(1.2);text-decoration-color:currentColor}
 a.guidechip{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-decoration:none;font-size:12.5px;line-height:1.3;vertical-align:middle;font-weight:500;color:var(--cyan);border:1px solid rgba(95,214,232,.4);background:rgba(95,214,232,.08);border-radius:3px;padding:1px 9px;margin:-2px 0 -2px 6px;transition:color .18s ease,background .18s ease,border-color .18s ease}
@@ -373,7 +373,7 @@ tr.sheet.conceal>td>*{animation:conceal .16s ease-in forwards}
     <h1><a class="home" id="homeLink" href="/" title="Daeva Forge home"><svg class="emblem" viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="eg" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#2b3340"/><stop offset="1" stop-color="#0d1015"/></radialGradient></defs><circle cx="20" cy="20" r="18.5" fill="url(#eg)" stroke="#5fd6e8" stroke-opacity=".55"/><circle cx="20" cy="20" r="15" fill="none" stroke="#fff" stroke-opacity=".12"/><path d="M11 18h14l2-3h3l-2 5h-3l-1 2h-4l2 5h4v2H13v-2h4l2-5h-3c-3 0-5-2-5-4z" fill="#e7eaee"/><path d="M30 9l.9 2.1L33 12l-2.1.9L30 15l-.9-2.1L27 12l2.1-.9z" fill="#5fd6e8"/></svg><span>Daeva Forge <span class="beta">Beta</span><small id="tagline">AION 2 crafting calculator</small></span></a></h1>
     <span class="pill unofficial" title="Not affiliated with NCSOFT">Unofficial fan site</span><div class="status" id="status"><span class="pill">Loading recipes and prices…</span></div><div class="support"><a class="support-btn" href="https://ko-fi.com/daevaforge" target="_blank" rel="noopener" title="Opens our Ko-fi page"><span class="heart" aria-hidden="true">♥</span>Support Us</a></div>
   </header>
-  <aside class="season" aria-label="Season 2"><span class="sg" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 1l2.2 6.8L19 10l-6.8 2.2L10 19l-2.2-6.8L1 10l6.8-2.2z" fill="#f7d97a"/></svg></span><div><span class="stag">Season 2</span><span class="tt">New crafted gear is on its way</span><p>Noble Dragon and Horned Dragon Sets and Brawler gauntlets get added as soon as their recipe data is out.</p></div></aside>
+  <aside class="season" aria-label="Season 2"><span class="sg" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 1l2.2 6.8L19 10l-6.8 2.2L10 19l-2.2-6.8L1 10l6.8-2.2z" fill="#f7d97a"/></svg></span><div><span class="stag">Season 2</span><span class="tt">New crafted gear has arrived</span><p>Noble Dragon Sets, Horned Dragon Sets and Brawler gauntlets have been added. We rushed to implement these so please use the <a href="/#feedback">feedback form</a> to report any bugs!</p></div></aside>
 
 
 
@@ -1019,7 +1019,7 @@ const colsKey = () => ({exp: 'colsExp', single: 'colsSingle'})[S.mode] || 'cols'
 const defaultSort = m => m === 'exp' ? (S.xpStrategy === 'fast' ? {k:'xpa', dir:-1} : {k:'kxp', dir:1}) : m === 'single' ? {k:'gr', dir:-1} : {k:'bad', dir:-1};
 const GRADE_RANK = {Common: 0, Rare: 1, Legend: 2, Epic: 3, Unique: 4};
 const lvText = r => r.tr ? 'transfer' : 'Lv ' + r.ml + (r.g ? ', guaranteed' : '');
-const levelOf = r => r.tr ? 62 + 8 * r.tr : r.ml;  // transfer steps have no level requirement: sort by item level (70 up to 102)
+const levelOf = r => r.tr ? 62 + 8 * r.tr + (r.tr > 5 ? 8 : 0) : r.ml;  // transfer steps have no level requirement: sort by item level (70 up to 102, then Season 2: 118 and 126)
 const showCol = c => (!c.exp || S.mode === 'exp') && (!c.single || S.mode === 'single') && (!c.plan || S.mode === 'profit');
 const costOfOne = e => e.cost != null && e.s.p ? e.cost / (e.s.p * e.r.y) : null;
 let HIDDEN_COLS = 0, HIDDEN_BY = new Map();  // HIDDEN_BY: filter -> search matches it hides

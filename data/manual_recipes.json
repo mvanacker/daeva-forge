@@ -1,0 +1,3293 @@
+{
+ "_about": "Season 2 recipes typed in from the game (Transfer Crafting), merged by build_data.py. aion2hub wins once it has a recipe; these stay as the fallback. seen=False: not checked in-game yet (Elyos copies of the Asmodian amounts). \"from\" is the transfer material.",
+ "items": {
+  "110120021": [
+   "Noble Dragon Lord Greatsword",
+   "Epic",
+   "Icon_WP_GS_0110_T05.png"
+  ],
+  "110120022": [
+   "Horned Dragon Lord Greatsword",
+   "Epic",
+   "Icon_WP_GS_0110_T05.png"
+  ],
+  "110120023": [
+   "Splendent Noble Dragon Lord Greatsword",
+   "Epic",
+   "Icon_WP_GS_0110_T05.png"
+  ],
+  "110120024": [
+   "Splendent Horned Dragon Lord Greatsword",
+   "Epic",
+   "Icon_WP_GS_0110_T05.png"
+  ],
+  "110220021": [
+   "Noble Dragon Lord Longsword",
+   "Epic",
+   "Icon_WP_SW_0110_T05.png"
+  ],
+  "110220022": [
+   "Horned Dragon Lord Longsword",
+   "Epic",
+   "Icon_WP_SW_0110_T05.png"
+  ],
+  "110220023": [
+   "Splendent Noble Dragon Lord Longsword",
+   "Epic",
+   "Icon_WP_SW_0110_T05.png"
+  ],
+  "110220024": [
+   "Splendent Horned Dragon Lord Longsword",
+   "Epic",
+   "Icon_WP_SW_0110_T05.png"
+  ],
+  "110320021": [
+   "Noble Dragon Lord Dagger",
+   "Epic",
+   "Icon_WP_DA_0110_T05.png"
+  ],
+  "110320022": [
+   "Horned Dragon Lord Dagger",
+   "Epic",
+   "Icon_WP_DA_0110_T05.png"
+  ],
+  "110320023": [
+   "Splendent Noble Dragon Lord Dagger",
+   "Epic",
+   "Icon_WP_DA_0110_T05.png"
+  ],
+  "110320024": [
+   "Splendent Horned Dragon Lord Dagger",
+   "Epic",
+   "Icon_WP_DA_0110_T05.png"
+  ],
+  "110420021": [
+   "Noble Dragon Lord Bow",
+   "Epic",
+   "Icon_WP_BW_0110_T05.png"
+  ],
+  "110420022": [
+   "Horned Dragon Lord Bow",
+   "Epic",
+   "Icon_WP_BW_0110_T05.png"
+  ],
+  "110420023": [
+   "Splendent Noble Dragon Lord Bow",
+   "Epic",
+   "Icon_WP_BW_0110_T05.png"
+  ],
+  "110420024": [
+   "Splendent Horned Dragon Lord Bow",
+   "Epic",
+   "Icon_WP_BW_0110_T05.png"
+  ],
+  "110520021": [
+   "Noble Dragon Lord Spellbook",
+   "Epic",
+   "Icon_WP_MB_0110_T05.png"
+  ],
+  "110520022": [
+   "Horned Dragon Lord Spellbook",
+   "Epic",
+   "Icon_WP_MB_0110_T05.png"
+  ],
+  "110520023": [
+   "Splendent Noble Dragon Lord Spellbook",
+   "Epic",
+   "Icon_WP_MB_0110_T05.png"
+  ],
+  "110520024": [
+   "Splendent Horned Dragon Lord Spellbook",
+   "Epic",
+   "Icon_WP_MB_0110_T05.png"
+  ],
+  "110620021": [
+   "Noble Dragon Lord Orb",
+   "Epic",
+   "Icon_WP_OR_0110_T05.png"
+  ],
+  "110620022": [
+   "Horned Dragon Lord Orb",
+   "Epic",
+   "Icon_WP_OR_0110_T05.png"
+  ],
+  "110620023": [
+   "Splendent Noble Dragon Lord Orb",
+   "Epic",
+   "Icon_WP_OR_0110_T05.png"
+  ],
+  "110620024": [
+   "Splendent Horned Dragon Lord Orb",
+   "Epic",
+   "Icon_WP_OR_0110_T05.png"
+  ],
+  "110720021": [
+   "Noble Dragon Lord Mace",
+   "Epic",
+   "Icon_WP_MA_0110_T05.png"
+  ],
+  "110720022": [
+   "Horned Dragon Lord Mace",
+   "Epic",
+   "Icon_WP_MA_0110_T05.png"
+  ],
+  "110720023": [
+   "Splendent Noble Dragon Lord Mace",
+   "Epic",
+   "Icon_WP_MA_0110_T05.png"
+  ],
+  "110720024": [
+   "Splendent Horned Dragon Lord Mace",
+   "Epic",
+   "Icon_WP_MA_0110_T05.png"
+  ],
+  "110820021": [
+   "Noble Dragon Lord Staff",
+   "Epic",
+   "Icon_WP_ST_0110_T05.png"
+  ],
+  "110820022": [
+   "Horned Dragon Lord Staff",
+   "Epic",
+   "Icon_WP_ST_0110_T05.png"
+  ],
+  "110820023": [
+   "Splendent Noble Dragon Lord Staff",
+   "Epic",
+   "Icon_WP_ST_0110_T05.png"
+  ],
+  "110820024": [
+   "Splendent Horned Dragon Lord Staff",
+   "Epic",
+   "Icon_WP_ST_0110_T05.png"
+  ],
+  "110920021": [
+   "Noble Dragon Lord Fist",
+   "Epic",
+   "Icon_WP_GT_0110_T05.png"
+  ],
+  "110920022": [
+   "Horned Dragon Lord Fist",
+   "Epic",
+   "Icon_WP_GT_0110_T05.png"
+  ],
+  "110920023": [
+   "Splendent Noble Dragon Lord Fist",
+   "Epic",
+   "Icon_WP_GT_0110_T05.png"
+  ],
+  "110920024": [
+   "Splendent Horned Dragon Lord Fist",
+   "Epic",
+   "Icon_WP_GT_0110_T05.png"
+  ],
+  "110930013": [
+   "Artisan's Splendent Orichalcum Fist",
+   "Unique",
+   "Icon_WP_GT_0064_T05.png"
+  ],
+  "110930014": [
+   "Artisan's Splendent Orichalcum Fist",
+   "Unique",
+   "Icon_WP_GT_0064_T05.png"
+  ],
+  "110930015": [
+   "True Dragon Lord Fist",
+   "Unique",
+   "Icon_WP_GT_0036_T05.png"
+  ],
+  "110930017": [
+   "Splendent True Dragon Lord Fist",
+   "Unique",
+   "Icon_WP_GT_0036_T05.png"
+  ],
+  "110930019": [
+   "Star Dragon Lord Fist",
+   "Unique",
+   "Icon_WP_GT_0036_T05.png"
+  ],
+  "110930021": [
+   "Splendent Star Dragon Lord Fist",
+   "Unique",
+   "Icon_WP_GT_0036_T05.png"
+  ],
+  "110930095": [
+   "White Dragon Lord Fist",
+   "Unique",
+   "Icon_WP_GT_0068_T05.png"
+  ],
+  "110930096": [
+   "Splendent True Dragon Lord Fist",
+   "Unique",
+   "Icon_WP_GT_0036_T05.png"
+  ],
+  "110930097": [
+   "Splendent White Dragon Lord Fist",
+   "Unique",
+   "Icon_WP_GT_0068_T05.png"
+  ],
+  "110930099": [
+   "Dark Dragon Lord Fist",
+   "Unique",
+   "Icon_WP_GT_0068_T05.png"
+  ],
+  "110930100": [
+   "Splendent Star Dragon Lord Fist",
+   "Unique",
+   "Icon_WP_GT_0036_T05.png"
+  ],
+  "110930101": [
+   "Splendent Dark Dragon Lord Fist",
+   "Unique",
+   "Icon_WP_GT_0068_T05.png"
+  ],
+  "110930102": [
+   "Wise Dragon Lord Fist",
+   "Unique",
+   "Icon_WP_GT_0100_T06.png"
+  ],
+  "110930103": [
+   "Ebony Dragon Lord Fist",
+   "Unique",
+   "Icon_WP_GT_0100_T06.png"
+  ],
+  "110930104": [
+   "Splendent Wise Dragon Lord Fist",
+   "Unique",
+   "Icon_WP_GT_0100_T06.png"
+  ],
+  "110930105": [
+   "Splendent Ebony Dragon Lord Fist",
+   "Unique",
+   "Icon_WP_GT_0100_T06.png"
+  ],
+  "110940012": [
+   "Expert's Splendent Orichalcum Fist",
+   "Legend",
+   "Icon_WP_GT_0024_T05.png"
+  ],
+  "110940013": [
+   "Artisan's Orichalcum Fist",
+   "Legend",
+   "Icon_WP_GT_0064_T05.png"
+  ],
+  "110940014": [
+   "Expert's Splendent Orichalcum Fist",
+   "Legend",
+   "Icon_WP_GT_0024_T05.png"
+  ],
+  "110940015": [
+   "Artisan's Orichalcum Fist",
+   "Legend",
+   "Icon_WP_GT_0064_T05.png"
+  ],
+  "110950014": [
+   "Splendent Orichalcum Fist",
+   "Rare",
+   "Icon_WP_GT_0052_T04.png"
+  ],
+  "110950015": [
+   "Expert's Orichalcum Fist",
+   "Rare",
+   "Icon_WP_GT_0024_T05.png"
+  ],
+  "110950016": [
+   "Splendent Orichalcum Fist",
+   "Rare",
+   "Icon_WP_GT_0052_T04.png"
+  ],
+  "110950017": [
+   "Expert's Orichalcum Fist",
+   "Rare",
+   "Icon_WP_GT_0024_T05.png"
+  ],
+  "110960023": [
+   "Orichalcum Fist",
+   "Common",
+   "Icon_WP_GT_0052_T04.png"
+  ],
+  "110960024": [
+   "Orichalcum Fist",
+   "Common",
+   "Icon_WP_GT_0052_T04.png"
+  ],
+  "210120021": [
+   "Noble Dragon Lord Breastplate",
+   "Epic",
+   "Icon_GM_0071_T06_Torso.png"
+  ],
+  "210120022": [
+   "Horned Dragon Lord Breastplate",
+   "Epic",
+   "Icon_GM_0071_T06_Torso.png"
+  ],
+  "210120023": [
+   "Splendent Noble Dragon Lord Breastplate",
+   "Epic",
+   "Icon_GM_0071_T06_Torso.png"
+  ],
+  "210120024": [
+   "Splendent Horned Dragon Lord Breastplate",
+   "Epic",
+   "Icon_GM_0071_T06_Torso.png"
+  ],
+  "210420021": [
+   "Noble Dragon Lord Pauldrons",
+   "Epic",
+   "Icon_GM_0071_T06_Shoulder.png"
+  ],
+  "210420022": [
+   "Horned Dragon Lord Pauldrons",
+   "Epic",
+   "Icon_GM_0071_T06_Shoulder.png"
+  ],
+  "210420023": [
+   "Splendent Noble Dragon Lord Pauldrons",
+   "Epic",
+   "Icon_GM_0071_T06_Shoulder.png"
+  ],
+  "210420024": [
+   "Splendent Horned Dragon Lord Pauldrons",
+   "Epic",
+   "Icon_GM_0071_T06_Shoulder.png"
+  ],
+  "610511019": [
+   "Wrathful Curse",
+   "Epic",
+   "Icon_Item_Craft_Drop_Draconic_Soul_A_l_004.png"
+  ],
+  "610511037": [
+   "Rampaging Fearsome Mind",
+   "Epic",
+   "Icon_Item_Craft_Drop_Draconic_T6_A_01.png"
+  ],
+  "610710012": [
+   "Fine Robust Balaur Horn",
+   "Unique",
+   "Icon_Item_Craft_Draconic_Horn_A_r_004.png"
+  ],
+  "610710013": [
+   "Tanned Robust Balaur Leather",
+   "Unique",
+   "Icon_Item_Craft_Draconic_Leather_A_r_004.png"
+  ],
+  "610730025": [
+   "Enhanced Robust Balaur Scale",
+   "Unique",
+   "Icon_Item_Craft_Draconic_Skin_A_r_004.png"
+  ],
+  "630520010": [
+   "Elatrite Hammer (Bound)",
+   "Common",
+   "Icon_Item_Craftl_Shop_Draconic_Hammer_A_c_004.png"
+  ],
+  "630520011": [
+   "Ultimate Dragon Leather Softener (Bound)",
+   "Common",
+   "Icon_Item_Craft_Shop_Draconic_Rawhide_Additive_A_c_004.png"
+  ],
+  "630520012": [
+   "Ultimate Dragon Scale Hardener (Bound)",
+   "Common",
+   "Icon_Item_Craft_Shop_Draconic_Skin_Additive_A_c_004.png"
+  ]
+ },
+ "vendor": {
+  "630520010": [
+   {
+    "npc": "Blacksmith Merchant",
+    "price": 7450,
+    "currency": "Kina (All)",
+    "zone": "Verteron"
+   }
+  ],
+  "630520011": [
+   {
+    "npc": "Armorsmith Merchant",
+    "price": 7450,
+    "currency": "Kina (All)",
+    "zone": "Verteron"
+   }
+  ],
+  "630520012": [
+   {
+    "npc": "Handicraft Merchant",
+    "price": 7450,
+    "currency": "Kina (All)",
+    "zone": "Verteron"
+   },
+   {
+    "npc": "Alchemy Merchant",
+    "price": 7450,
+    "currency": "Kina (All)",
+    "zone": "Verteron"
+   }
+  ]
+ },
+ "recipes": [
+  {
+   "like": 111063001,
+   "g_twin": true,
+   "race": "Light",
+   "prof": "Blacksmithing",
+   "sub": "Fist",
+   "ml": 55,
+   "fee": 0,
+   "p": 110930015,
+   "from": null,
+   "c": [
+    [
+     110930013,
+     1
+    ],
+    [
+     610530010,
+     4
+    ],
+    [
+     610710006,
+     22
+    ],
+    [
+     610511013,
+     10
+    ],
+    [
+     610620016,
+     9
+    ],
+    [
+     610610016,
+     5
+    ]
+   ],
+   "combo": {
+    "p": 110930017,
+    "pct": 25
+   },
+   "seen": false
+  },
+  {
+   "like": 111063011,
+   "tr": 1,
+   "alias": 110930017,
+   "race": "Light",
+   "prof": "Blacksmithing",
+   "sub": "Fist",
+   "ml": 0,
+   "fee": 0,
+   "p": 110930096,
+   "from": 610710006,
+   "c": [
+    [
+     610511013,
+     4
+    ]
+   ],
+   "combo": null,
+   "seen": false
+  },
+  {
+   "like": 111063012,
+   "tr": 2,
+   "race": "Light",
+   "prof": "Blacksmithing",
+   "sub": "Fist",
+   "ml": 0,
+   "fee": 0,
+   "p": 110930095,
+   "from": 110930013,
+   "c": [
+    [
+     610530010,
+     5
+    ],
+    [
+     610710007,
+     29
+    ],
+    [
+     610511013,
+     3
+    ],
+    [
+     610511014,
+     15
+    ],
+    [
+     610620016,
+     12
+    ],
+    [
+     610610016,
+     7
+    ]
+   ],
+   "combo": {
+    "p": 110930097,
+    "pct": 25
+   },
+   "seen": false
+  },
+  {
+   "like": 111063013,
+   "tr": 3,
+   "race": "Light",
+   "prof": "Blacksmithing",
+   "sub": "Fist",
+   "ml": 0,
+   "fee": 0,
+   "p": 110930097,
+   "from": 610710007,
+   "c": [
+    [
+     610511014,
+     5
+    ],
+    [
+     610620016,
+     1
+    ],
+    [
+     610610016,
+     2
+    ]
+   ],
+   "combo": null,
+   "seen": false
+  },
+  {
+   "like": 111063014,
+   "tr": 4,
+   "race": "Light",
+   "prof": "Blacksmithing",
+   "sub": "Fist",
+   "ml": 0,
+   "fee": 0,
+   "p": 110930102,
+   "from": 110930013,
+   "c": [
+    [
+     610530010,
+     6
+    ],
+    [
+     610710008,
+     41
+    ],
+    [
+     610511013,
+     3
+    ],
+    [
+     610511014,
+     3
+    ],
+    [
+     610511015,
+     20
+    ],
+    [
+     610620016,
+     15
+    ],
+    [
+     610610016,
+     9
+    ]
+   ],
+   "combo": {
+    "p": 110930104,
+    "pct": 25
+   },
+   "seen": false
+  },
+  {
+   "like": 111063015,
+   "tr": 5,
+   "race": "Light",
+   "prof": "Blacksmithing",
+   "sub": "Fist",
+   "ml": 0,
+   "fee": 0,
+   "p": 110930104,
+   "from": 610530010,
+   "c": [
+    [
+     610710008,
+     21
+    ],
+    [
+     610511015,
+     7
+    ],
+    [
+     610620016,
+     2
+    ],
+    [
+     610610016,
+     3
+    ]
+   ],
+   "combo": null,
+   "seen": false
+  },
+  {
+   "like": 111064001,
+   "race": "Light",
+   "prof": "Blacksmithing",
+   "sub": "Fist",
+   "ml": 30,
+   "fee": 0,
+   "p": 110940013,
+   "from": null,
+   "c": [
+    [
+     110940012,
+     1
+    ],
+    [
+     610530008,
+     5
+    ],
+    [
+     610620015,
+     8
+    ],
+    [
+     610610015,
+     4
+    ]
+   ],
+   "combo": {
+    "p": 110930013,
+    "pct": 25
+   },
+   "seen": false
+  },
+  {
+   "like": 111065001,
+   "race": "Light",
+   "prof": "Blacksmithing",
+   "sub": "Fist",
+   "ml": 15,
+   "fee": 0,
+   "p": 110950015,
+   "from": null,
+   "c": [
+    [
+     110950014,
+     1
+    ],
+    [
+     610530005,
+     5
+    ],
+    [
+     610620014,
+     6
+    ],
+    [
+     610610014,
+     3
+    ]
+   ],
+   "combo": {
+    "p": 110940012,
+    "pct": 25
+   },
+   "seen": false
+  },
+  {
+   "like": 111066001,
+   "race": "Light",
+   "prof": "Blacksmithing",
+   "sub": "Fist",
+   "ml": 3,
+   "fee": 0,
+   "p": 110960023,
+   "from": null,
+   "c": [
+    [
+     610710001,
+     3
+    ],
+    [
+     610530001,
+     5
+    ],
+    [
+     610610013,
+     2
+    ]
+   ],
+   "combo": {
+    "p": 110950014,
+    "pct": 25
+   },
+   "seen": false
+  },
+  {
+   "like": 121063001,
+   "g_twin": true,
+   "race": "Dark",
+   "prof": "Blacksmithing",
+   "sub": "Fist",
+   "ml": 55,
+   "fee": 0,
+   "p": 110930019,
+   "from": null,
+   "c": [
+    [
+     110930014,
+     1
+    ],
+    [
+     610530010,
+     4
+    ],
+    [
+     610710006,
+     22
+    ],
+    [
+     610511013,
+     10
+    ],
+    [
+     610620016,
+     9
+    ],
+    [
+     610610016,
+     5
+    ]
+   ],
+   "combo": {
+    "p": 110930021,
+    "pct": 25
+   },
+   "seen": true
+  },
+  {
+   "like": 121063011,
+   "tr": 1,
+   "alias": 110930021,
+   "race": "Dark",
+   "prof": "Blacksmithing",
+   "sub": "Fist",
+   "ml": 0,
+   "fee": 0,
+   "p": 110930100,
+   "from": 610710006,
+   "c": [
+    [
+     610511013,
+     4
+    ]
+   ],
+   "combo": null,
+   "seen": true
+  },
+  {
+   "like": 121063012,
+   "tr": 2,
+   "race": "Dark",
+   "prof": "Blacksmithing",
+   "sub": "Fist",
+   "ml": 0,
+   "fee": 0,
+   "p": 110930099,
+   "from": 110930014,
+   "c": [
+    [
+     610530010,
+     5
+    ],
+    [
+     610710007,
+     29
+    ],
+    [
+     610511013,
+     3
+    ],
+    [
+     610511014,
+     15
+    ],
+    [
+     610620016,
+     12
+    ],
+    [
+     610610016,
+     7
+    ]
+   ],
+   "combo": {
+    "p": 110930101,
+    "pct": 25
+   },
+   "seen": true
+  },
+  {
+   "like": 121063013,
+   "tr": 3,
+   "race": "Dark",
+   "prof": "Blacksmithing",
+   "sub": "Fist",
+   "ml": 0,
+   "fee": 0,
+   "p": 110930101,
+   "from": 610710007,
+   "c": [
+    [
+     610511014,
+     5
+    ],
+    [
+     610620016,
+     1
+    ],
+    [
+     610610016,
+     2
+    ]
+   ],
+   "combo": null,
+   "seen": true
+  },
+  {
+   "like": 121063014,
+   "tr": 4,
+   "race": "Dark",
+   "prof": "Blacksmithing",
+   "sub": "Fist",
+   "ml": 0,
+   "fee": 0,
+   "p": 110930103,
+   "from": 110930014,
+   "c": [
+    [
+     610530010,
+     6
+    ],
+    [
+     610710008,
+     41
+    ],
+    [
+     610511013,
+     3
+    ],
+    [
+     610511014,
+     3
+    ],
+    [
+     610511015,
+     20
+    ],
+    [
+     610620016,
+     15
+    ],
+    [
+     610610016,
+     9
+    ]
+   ],
+   "combo": {
+    "p": 110930105,
+    "pct": 25
+   },
+   "seen": true
+  },
+  {
+   "like": 121063015,
+   "tr": 5,
+   "race": "Dark",
+   "prof": "Blacksmithing",
+   "sub": "Fist",
+   "ml": 0,
+   "fee": 0,
+   "p": 110930105,
+   "from": 610530010,
+   "c": [
+    [
+     610710008,
+     21
+    ],
+    [
+     610511015,
+     7
+    ],
+    [
+     610620016,
+     2
+    ],
+    [
+     610610016,
+     3
+    ]
+   ],
+   "combo": null,
+   "seen": true
+  },
+  {
+   "like": 121064001,
+   "race": "Dark",
+   "prof": "Blacksmithing",
+   "sub": "Fist",
+   "ml": 30,
+   "fee": 0,
+   "p": 110940015,
+   "from": null,
+   "c": [
+    [
+     110940014,
+     1
+    ],
+    [
+     610530008,
+     5
+    ],
+    [
+     610620015,
+     8
+    ],
+    [
+     610610015,
+     4
+    ]
+   ],
+   "combo": {
+    "p": 110930014,
+    "pct": 25
+   },
+   "seen": true
+  },
+  {
+   "like": 121065001,
+   "race": "Dark",
+   "prof": "Blacksmithing",
+   "sub": "Fist",
+   "ml": 15,
+   "fee": 0,
+   "p": 110950017,
+   "from": null,
+   "c": [
+    [
+     110950016,
+     1
+    ],
+    [
+     610530005,
+     5
+    ],
+    [
+     610620014,
+     6
+    ],
+    [
+     610610014,
+     3
+    ]
+   ],
+   "combo": {
+    "p": 110940014,
+    "pct": 25
+   },
+   "seen": true
+  },
+  {
+   "like": 121066001,
+   "race": "Dark",
+   "prof": "Blacksmithing",
+   "sub": "Fist",
+   "ml": 3,
+   "fee": 0,
+   "p": 110960024,
+   "from": null,
+   "c": [
+    [
+     610710001,
+     3
+    ],
+    [
+     610530001,
+     5
+    ],
+    [
+     610610013,
+     2
+    ]
+   ],
+   "combo": {
+    "p": 110950016,
+    "pct": 25
+   },
+   "seen": true
+  },
+  {
+   "race": "Dark",
+   "prof": "Tailoring",
+   "sub": "Shoulder",
+   "ml": 0,
+   "fee": 0,
+   "tr": 6,
+   "p": 210420022,
+   "from": 210430118,
+   "combo": {
+    "p": 210420024,
+    "pct": 25
+   },
+   "seen": true,
+   "c": [
+    [
+     210430014,
+     1
+    ],
+    [
+     610530010,
+     6
+    ],
+    [
+     610710013,
+     24
+    ],
+    [
+     610511014,
+     2
+    ],
+    [
+     610511015,
+     2
+    ],
+    [
+     610511019,
+     9
+    ],
+    [
+     610620016,
+     9
+    ],
+    [
+     610610016,
+     5
+    ],
+    [
+     610511037,
+     4
+    ]
+   ]
+  },
+  {
+   "race": "Dark",
+   "prof": "Tailoring",
+   "sub": "Shoulder",
+   "ml": 0,
+   "fee": 0,
+   "tr": 7,
+   "p": 210420024,
+   "from": 210420022,
+   "combo": null,
+   "seen": true,
+   "c": [
+    [
+     210430014,
+     1
+    ],
+    [
+     610530010,
+     2
+    ],
+    [
+     610710013,
+     14
+    ],
+    [
+     610511019,
+     4
+    ],
+    [
+     610620016,
+     3
+    ],
+    [
+     610610016,
+     3
+    ],
+    [
+     610511037,
+     1
+    ]
+   ]
+  },
+  {
+   "race": "Light",
+   "prof": "Tailoring",
+   "sub": "Shoulder",
+   "ml": 0,
+   "fee": 0,
+   "tr": 6,
+   "p": 210420021,
+   "from": 210430117,
+   "combo": {
+    "p": 210420023,
+    "pct": 25
+   },
+   "seen": false,
+   "c": [
+    [
+     210430013,
+     1
+    ],
+    [
+     610530010,
+     6
+    ],
+    [
+     610710013,
+     24
+    ],
+    [
+     610511014,
+     2
+    ],
+    [
+     610511015,
+     2
+    ],
+    [
+     610511019,
+     9
+    ],
+    [
+     610620016,
+     9
+    ],
+    [
+     610610016,
+     5
+    ],
+    [
+     610511037,
+     4
+    ]
+   ]
+  },
+  {
+   "race": "Light",
+   "prof": "Tailoring",
+   "sub": "Shoulder",
+   "ml": 0,
+   "fee": 0,
+   "tr": 7,
+   "p": 210420023,
+   "from": 210420021,
+   "combo": null,
+   "seen": false,
+   "c": [
+    [
+     210430013,
+     1
+    ],
+    [
+     610530010,
+     2
+    ],
+    [
+     610710013,
+     14
+    ],
+    [
+     610511019,
+     4
+    ],
+    [
+     610620016,
+     3
+    ],
+    [
+     610610016,
+     3
+    ],
+    [
+     610511037,
+     1
+    ]
+   ]
+  },
+  {
+   "race": "Dark",
+   "prof": "Tailoring",
+   "sub": "Torso",
+   "ml": 0,
+   "fee": 0,
+   "tr": 6,
+   "p": 210120022,
+   "from": 210130119,
+   "combo": {
+    "p": 210120024,
+    "pct": 25
+   },
+   "seen": true,
+   "c": [
+    [
+     210130014,
+     1
+    ],
+    [
+     610530010,
+     5
+    ],
+    [
+     610710013,
+     39
+    ],
+    [
+     610511014,
+     2
+    ],
+    [
+     610511015,
+     2
+    ],
+    [
+     610511019,
+     14
+    ],
+    [
+     610620016,
+     12
+    ],
+    [
+     610610016,
+     8
+    ],
+    [
+     610511037,
+     4
+    ]
+   ]
+  },
+  {
+   "race": "Dark",
+   "prof": "Tailoring",
+   "sub": "Torso",
+   "ml": 0,
+   "fee": 0,
+   "tr": 7,
+   "p": 210120024,
+   "from": 210120022,
+   "combo": null,
+   "seen": true,
+   "c": [
+    [
+     210130014,
+     1
+    ],
+    [
+     610530010,
+     2
+    ],
+    [
+     610710013,
+     20
+    ],
+    [
+     610511019,
+     5
+    ],
+    [
+     610620016,
+     3
+    ],
+    [
+     610610016,
+     3
+    ],
+    [
+     610511037,
+     1
+    ]
+   ]
+  },
+  {
+   "race": "Light",
+   "prof": "Tailoring",
+   "sub": "Torso",
+   "ml": 0,
+   "fee": 0,
+   "tr": 6,
+   "p": 210120021,
+   "from": 210130118,
+   "combo": {
+    "p": 210120023,
+    "pct": 25
+   },
+   "seen": false,
+   "c": [
+    [
+     210130013,
+     1
+    ],
+    [
+     610530010,
+     5
+    ],
+    [
+     610710013,
+     39
+    ],
+    [
+     610511014,
+     2
+    ],
+    [
+     610511015,
+     2
+    ],
+    [
+     610511019,
+     14
+    ],
+    [
+     610620016,
+     12
+    ],
+    [
+     610610016,
+     8
+    ],
+    [
+     610511037,
+     4
+    ]
+   ]
+  },
+  {
+   "race": "Light",
+   "prof": "Tailoring",
+   "sub": "Torso",
+   "ml": 0,
+   "fee": 0,
+   "tr": 7,
+   "p": 210120023,
+   "from": 210120021,
+   "combo": null,
+   "seen": false,
+   "c": [
+    [
+     210130013,
+     1
+    ],
+    [
+     610530010,
+     2
+    ],
+    [
+     610710013,
+     20
+    ],
+    [
+     610511019,
+     5
+    ],
+    [
+     610620016,
+     3
+    ],
+    [
+     610610016,
+     3
+    ],
+    [
+     610511037,
+     1
+    ]
+   ]
+  },
+  {
+   "race": "Dark",
+   "prof": "Blacksmithing",
+   "sub": "Material",
+   "ml": 95,
+   "fee": 0,
+   "p": 610710012,
+   "from": null,
+   "combo": null,
+   "c": [
+    [
+     600590001,
+     2
+    ],
+    [
+     630520010,
+     1
+    ]
+   ],
+   "seen": true
+  },
+  {
+   "race": "Light",
+   "prof": "Blacksmithing",
+   "sub": "Material",
+   "ml": 95,
+   "fee": 0,
+   "p": 610710012,
+   "from": null,
+   "combo": null,
+   "c": [
+    [
+     600590001,
+     2
+    ],
+    [
+     630520010,
+     1
+    ]
+   ],
+   "seen": true
+  },
+  {
+   "race": "Dark",
+   "prof": "Tailoring",
+   "sub": "Material",
+   "ml": 95,
+   "fee": 0,
+   "p": 610710013,
+   "from": null,
+   "combo": null,
+   "c": [
+    [
+     600590001,
+     2
+    ],
+    [
+     630520011,
+     1
+    ]
+   ],
+   "seen": true
+  },
+  {
+   "race": "Light",
+   "prof": "Tailoring",
+   "sub": "Material",
+   "ml": 95,
+   "fee": 0,
+   "p": 610710013,
+   "from": null,
+   "combo": null,
+   "c": [
+    [
+     600590001,
+     2
+    ],
+    [
+     630520011,
+     1
+    ]
+   ],
+   "seen": true
+  },
+  {
+   "race": "Dark",
+   "prof": "Jewelcrafting",
+   "sub": "Material",
+   "ml": 95,
+   "fee": 0,
+   "p": 610730025,
+   "from": null,
+   "combo": null,
+   "c": [
+    [
+     600590001,
+     2
+    ],
+    [
+     630520012,
+     1
+    ]
+   ],
+   "seen": true
+  },
+  {
+   "race": "Light",
+   "prof": "Jewelcrafting",
+   "sub": "Material",
+   "ml": 95,
+   "fee": 0,
+   "p": 610730025,
+   "from": null,
+   "combo": null,
+   "c": [
+    [
+     600590001,
+     2
+    ],
+    [
+     630520012,
+     1
+    ]
+   ],
+   "seen": true
+  },
+  {
+   "race": "Dark",
+   "prof": "Alchemy",
+   "sub": "Material",
+   "ml": 95,
+   "fee": 0,
+   "p": 610730025,
+   "from": null,
+   "combo": null,
+   "c": [
+    [
+     600590001,
+     2
+    ],
+    [
+     630520012,
+     1
+    ]
+   ],
+   "seen": true
+  },
+  {
+   "race": "Light",
+   "prof": "Alchemy",
+   "sub": "Material",
+   "ml": 95,
+   "fee": 0,
+   "p": 610730025,
+   "from": null,
+   "combo": null,
+   "c": [
+    [
+     600590001,
+     2
+    ],
+    [
+     630520012,
+     1
+    ]
+   ],
+   "seen": true
+  },
+  {
+   "race": "Dark",
+   "prof": "Blacksmithing",
+   "sub": "Greatsword",
+   "ml": 0,
+   "fee": 0,
+   "tr": 6,
+   "p": 110120022,
+   "from": 110130105,
+   "combo": {
+    "p": 110120024,
+    "pct": 25
+   },
+   "seen": true,
+   "c": [
+    [
+     110130013,
+     1
+    ],
+    [
+     610530010,
+     7
+    ],
+    [
+     610710012,
+     58
+    ],
+    [
+     610511014,
+     3
+    ],
+    [
+     610511015,
+     3
+    ],
+    [
+     610511019,
+     22
+    ],
+    [
+     610620016,
+     18
+    ],
+    [
+     610610016,
+     11
+    ],
+    [
+     610511037,
+     4
+    ]
+   ]
+  },
+  {
+   "race": "Dark",
+   "prof": "Blacksmithing",
+   "sub": "Greatsword",
+   "ml": 0,
+   "fee": 0,
+   "tr": 7,
+   "p": 110120024,
+   "from": 110120022,
+   "combo": null,
+   "seen": true,
+   "c": [
+    [
+     110130013,
+     1
+    ],
+    [
+     610530010,
+     4
+    ],
+    [
+     610710012,
+     29
+    ],
+    [
+     610511019,
+     8
+    ],
+    [
+     610620016,
+     3
+    ],
+    [
+     610610016,
+     4
+    ],
+    [
+     610511037,
+     1
+    ]
+   ]
+  },
+  {
+   "race": "Light",
+   "prof": "Blacksmithing",
+   "sub": "Greatsword",
+   "ml": 0,
+   "fee": 0,
+   "tr": 6,
+   "p": 110120021,
+   "from": 110130104,
+   "combo": {
+    "p": 110120023,
+    "pct": 25
+   },
+   "seen": false,
+   "c": [
+    [
+     110130013,
+     1
+    ],
+    [
+     610530010,
+     7
+    ],
+    [
+     610710012,
+     58
+    ],
+    [
+     610511014,
+     3
+    ],
+    [
+     610511015,
+     3
+    ],
+    [
+     610511019,
+     22
+    ],
+    [
+     610620016,
+     18
+    ],
+    [
+     610610016,
+     11
+    ],
+    [
+     610511037,
+     4
+    ]
+   ]
+  },
+  {
+   "race": "Light",
+   "prof": "Blacksmithing",
+   "sub": "Greatsword",
+   "ml": 0,
+   "fee": 0,
+   "tr": 7,
+   "p": 110120023,
+   "from": 110120021,
+   "combo": null,
+   "seen": false,
+   "c": [
+    [
+     110130013,
+     1
+    ],
+    [
+     610530010,
+     4
+    ],
+    [
+     610710012,
+     29
+    ],
+    [
+     610511019,
+     8
+    ],
+    [
+     610620016,
+     3
+    ],
+    [
+     610610016,
+     4
+    ],
+    [
+     610511037,
+     1
+    ]
+   ]
+  },
+  {
+   "race": "Dark",
+   "prof": "Blacksmithing",
+   "sub": "Sword",
+   "ml": 0,
+   "fee": 0,
+   "tr": 6,
+   "p": 110220022,
+   "from": 110230105,
+   "combo": {
+    "p": 110220024,
+    "pct": 25
+   },
+   "seen": true,
+   "c": [
+    [
+     110230014,
+     1
+    ],
+    [
+     610530010,
+     7
+    ],
+    [
+     610710012,
+     58
+    ],
+    [
+     610511014,
+     3
+    ],
+    [
+     610511015,
+     3
+    ],
+    [
+     610511019,
+     22
+    ],
+    [
+     610620016,
+     18
+    ],
+    [
+     610610016,
+     11
+    ],
+    [
+     610511037,
+     4
+    ]
+   ]
+  },
+  {
+   "race": "Dark",
+   "prof": "Blacksmithing",
+   "sub": "Sword",
+   "ml": 0,
+   "fee": 0,
+   "tr": 7,
+   "p": 110220024,
+   "from": 110220022,
+   "combo": null,
+   "seen": true,
+   "c": [
+    [
+     110230014,
+     1
+    ],
+    [
+     610530010,
+     4
+    ],
+    [
+     610710012,
+     29
+    ],
+    [
+     610511019,
+     8
+    ],
+    [
+     610620016,
+     3
+    ],
+    [
+     610610016,
+     4
+    ],
+    [
+     610511037,
+     1
+    ]
+   ]
+  },
+  {
+   "race": "Light",
+   "prof": "Blacksmithing",
+   "sub": "Sword",
+   "ml": 0,
+   "fee": 0,
+   "tr": 6,
+   "p": 110220021,
+   "from": 110230104,
+   "combo": {
+    "p": 110220023,
+    "pct": 25
+   },
+   "seen": false,
+   "c": [
+    [
+     110230013,
+     1
+    ],
+    [
+     610530010,
+     7
+    ],
+    [
+     610710012,
+     58
+    ],
+    [
+     610511014,
+     3
+    ],
+    [
+     610511015,
+     3
+    ],
+    [
+     610511019,
+     22
+    ],
+    [
+     610620016,
+     18
+    ],
+    [
+     610610016,
+     11
+    ],
+    [
+     610511037,
+     4
+    ]
+   ]
+  },
+  {
+   "race": "Light",
+   "prof": "Blacksmithing",
+   "sub": "Sword",
+   "ml": 0,
+   "fee": 0,
+   "tr": 7,
+   "p": 110220023,
+   "from": 110220021,
+   "combo": null,
+   "seen": false,
+   "c": [
+    [
+     110230013,
+     1
+    ],
+    [
+     610530010,
+     4
+    ],
+    [
+     610710012,
+     29
+    ],
+    [
+     610511019,
+     8
+    ],
+    [
+     610620016,
+     3
+    ],
+    [
+     610610016,
+     4
+    ],
+    [
+     610511037,
+     1
+    ]
+   ]
+  },
+  {
+   "race": "Dark",
+   "prof": "Blacksmithing",
+   "sub": "Dagger",
+   "ml": 0,
+   "fee": 0,
+   "tr": 6,
+   "p": 110320022,
+   "from": 110330105,
+   "combo": {
+    "p": 110320024,
+    "pct": 25
+   },
+   "seen": true,
+   "c": [
+    [
+     110330014,
+     1
+    ],
+    [
+     610530010,
+     7
+    ],
+    [
+     610710012,
+     58
+    ],
+    [
+     610511014,
+     3
+    ],
+    [
+     610511015,
+     3
+    ],
+    [
+     610511019,
+     22
+    ],
+    [
+     610620016,
+     18
+    ],
+    [
+     610610016,
+     11
+    ],
+    [
+     610511037,
+     4
+    ]
+   ]
+  },
+  {
+   "race": "Dark",
+   "prof": "Blacksmithing",
+   "sub": "Dagger",
+   "ml": 0,
+   "fee": 0,
+   "tr": 7,
+   "p": 110320024,
+   "from": 110320022,
+   "combo": null,
+   "seen": true,
+   "c": [
+    [
+     110330014,
+     1
+    ],
+    [
+     610530010,
+     4
+    ],
+    [
+     610710012,
+     29
+    ],
+    [
+     610511019,
+     8
+    ],
+    [
+     610620016,
+     3
+    ],
+    [
+     610610016,
+     4
+    ],
+    [
+     610511037,
+     1
+    ]
+   ]
+  },
+  {
+   "race": "Light",
+   "prof": "Blacksmithing",
+   "sub": "Dagger",
+   "ml": 0,
+   "fee": 0,
+   "tr": 6,
+   "p": 110320021,
+   "from": 110330104,
+   "combo": {
+    "p": 110320023,
+    "pct": 25
+   },
+   "seen": false,
+   "c": [
+    [
+     110330013,
+     1
+    ],
+    [
+     610530010,
+     7
+    ],
+    [
+     610710012,
+     58
+    ],
+    [
+     610511014,
+     3
+    ],
+    [
+     610511015,
+     3
+    ],
+    [
+     610511019,
+     22
+    ],
+    [
+     610620016,
+     18
+    ],
+    [
+     610610016,
+     11
+    ],
+    [
+     610511037,
+     4
+    ]
+   ]
+  },
+  {
+   "race": "Light",
+   "prof": "Blacksmithing",
+   "sub": "Dagger",
+   "ml": 0,
+   "fee": 0,
+   "tr": 7,
+   "p": 110320023,
+   "from": 110320021,
+   "combo": null,
+   "seen": false,
+   "c": [
+    [
+     110330013,
+     1
+    ],
+    [
+     610530010,
+     4
+    ],
+    [
+     610710012,
+     29
+    ],
+    [
+     610511019,
+     8
+    ],
+    [
+     610620016,
+     3
+    ],
+    [
+     610610016,
+     4
+    ],
+    [
+     610511037,
+     1
+    ]
+   ]
+  },
+  {
+   "race": "Dark",
+   "prof": "Blacksmithing",
+   "sub": "Mace",
+   "ml": 0,
+   "fee": 0,
+   "tr": 6,
+   "p": 110720022,
+   "from": 110730105,
+   "combo": {
+    "p": 110720024,
+    "pct": 25
+   },
+   "seen": true,
+   "c": [
+    [
+     110730014,
+     1
+    ],
+    [
+     610530010,
+     7
+    ],
+    [
+     610710012,
+     58
+    ],
+    [
+     610511014,
+     3
+    ],
+    [
+     610511015,
+     3
+    ],
+    [
+     610511019,
+     22
+    ],
+    [
+     610620016,
+     18
+    ],
+    [
+     610610016,
+     11
+    ],
+    [
+     610511037,
+     4
+    ]
+   ]
+  },
+  {
+   "race": "Dark",
+   "prof": "Blacksmithing",
+   "sub": "Mace",
+   "ml": 0,
+   "fee": 0,
+   "tr": 7,
+   "p": 110720024,
+   "from": 110720022,
+   "combo": null,
+   "seen": true,
+   "c": [
+    [
+     110730014,
+     1
+    ],
+    [
+     610530010,
+     4
+    ],
+    [
+     610710012,
+     29
+    ],
+    [
+     610511019,
+     8
+    ],
+    [
+     610620016,
+     3
+    ],
+    [
+     610610016,
+     4
+    ],
+    [
+     610511037,
+     1
+    ]
+   ]
+  },
+  {
+   "race": "Light",
+   "prof": "Blacksmithing",
+   "sub": "Mace",
+   "ml": 0,
+   "fee": 0,
+   "tr": 6,
+   "p": 110720021,
+   "from": 110730104,
+   "combo": {
+    "p": 110720023,
+    "pct": 25
+   },
+   "seen": false,
+   "c": [
+    [
+     110730013,
+     1
+    ],
+    [
+     610530010,
+     7
+    ],
+    [
+     610710012,
+     58
+    ],
+    [
+     610511014,
+     3
+    ],
+    [
+     610511015,
+     3
+    ],
+    [
+     610511019,
+     22
+    ],
+    [
+     610620016,
+     18
+    ],
+    [
+     610610016,
+     11
+    ],
+    [
+     610511037,
+     4
+    ]
+   ]
+  },
+  {
+   "race": "Light",
+   "prof": "Blacksmithing",
+   "sub": "Mace",
+   "ml": 0,
+   "fee": 0,
+   "tr": 7,
+   "p": 110720023,
+   "from": 110720021,
+   "combo": null,
+   "seen": false,
+   "c": [
+    [
+     110730013,
+     1
+    ],
+    [
+     610530010,
+     4
+    ],
+    [
+     610710012,
+     29
+    ],
+    [
+     610511019,
+     8
+    ],
+    [
+     610620016,
+     3
+    ],
+    [
+     610610016,
+     4
+    ],
+    [
+     610511037,
+     1
+    ]
+   ]
+  },
+  {
+   "race": "Dark",
+   "prof": "Jewelcrafting",
+   "sub": "Bow",
+   "ml": 0,
+   "fee": 0,
+   "tr": 6,
+   "p": 110420022,
+   "from": 110430105,
+   "combo": {
+    "p": 110420024,
+    "pct": 25
+   },
+   "seen": true,
+   "c": [
+    [
+     110430014,
+     1
+    ],
+    [
+     610530010,
+     7
+    ],
+    [
+     610730025,
+     58
+    ],
+    [
+     610511014,
+     3
+    ],
+    [
+     610511015,
+     3
+    ],
+    [
+     610511019,
+     22
+    ],
+    [
+     610650018,
+     18
+    ],
+    [
+     610610016,
+     11
+    ],
+    [
+     610511037,
+     4
+    ]
+   ]
+  },
+  {
+   "race": "Dark",
+   "prof": "Jewelcrafting",
+   "sub": "Bow",
+   "ml": 0,
+   "fee": 0,
+   "tr": 7,
+   "p": 110420024,
+   "from": 110420022,
+   "combo": null,
+   "seen": true,
+   "c": [
+    [
+     110430014,
+     1
+    ],
+    [
+     610530010,
+     4
+    ],
+    [
+     610730025,
+     29
+    ],
+    [
+     610511019,
+     8
+    ],
+    [
+     610650018,
+     3
+    ],
+    [
+     610610016,
+     4
+    ],
+    [
+     610511037,
+     1
+    ]
+   ]
+  },
+  {
+   "race": "Light",
+   "prof": "Jewelcrafting",
+   "sub": "Bow",
+   "ml": 0,
+   "fee": 0,
+   "tr": 6,
+   "p": 110420021,
+   "from": 110430104,
+   "combo": {
+    "p": 110420023,
+    "pct": 25
+   },
+   "seen": false,
+   "c": [
+    [
+     110430013,
+     1
+    ],
+    [
+     610530010,
+     7
+    ],
+    [
+     610730025,
+     58
+    ],
+    [
+     610511014,
+     3
+    ],
+    [
+     610511015,
+     3
+    ],
+    [
+     610511019,
+     22
+    ],
+    [
+     610650017,
+     18
+    ],
+    [
+     610610016,
+     11
+    ],
+    [
+     610511037,
+     4
+    ]
+   ]
+  },
+  {
+   "race": "Light",
+   "prof": "Jewelcrafting",
+   "sub": "Bow",
+   "ml": 0,
+   "fee": 0,
+   "tr": 7,
+   "p": 110420023,
+   "from": 110420021,
+   "combo": null,
+   "seen": false,
+   "c": [
+    [
+     110430013,
+     1
+    ],
+    [
+     610530010,
+     4
+    ],
+    [
+     610730025,
+     29
+    ],
+    [
+     610511019,
+     8
+    ],
+    [
+     610650017,
+     3
+    ],
+    [
+     610610016,
+     4
+    ],
+    [
+     610511037,
+     1
+    ]
+   ]
+  },
+  {
+   "race": "Dark",
+   "prof": "Jewelcrafting",
+   "sub": "Staff",
+   "ml": 0,
+   "fee": 0,
+   "tr": 6,
+   "p": 110820022,
+   "from": 110830105,
+   "combo": {
+    "p": 110820024,
+    "pct": 25
+   },
+   "seen": true,
+   "c": [
+    [
+     110830014,
+     1
+    ],
+    [
+     610530010,
+     7
+    ],
+    [
+     610730025,
+     58
+    ],
+    [
+     610511014,
+     3
+    ],
+    [
+     610511015,
+     3
+    ],
+    [
+     610511019,
+     22
+    ],
+    [
+     610650018,
+     18
+    ],
+    [
+     610610016,
+     11
+    ],
+    [
+     610511037,
+     4
+    ]
+   ]
+  },
+  {
+   "race": "Dark",
+   "prof": "Jewelcrafting",
+   "sub": "Staff",
+   "ml": 0,
+   "fee": 0,
+   "tr": 7,
+   "p": 110820024,
+   "from": 110820022,
+   "combo": null,
+   "seen": true,
+   "c": [
+    [
+     110830014,
+     1
+    ],
+    [
+     610530010,
+     4
+    ],
+    [
+     610730025,
+     29
+    ],
+    [
+     610511019,
+     8
+    ],
+    [
+     610650018,
+     3
+    ],
+    [
+     610610016,
+     4
+    ],
+    [
+     610511037,
+     1
+    ]
+   ]
+  },
+  {
+   "race": "Light",
+   "prof": "Jewelcrafting",
+   "sub": "Staff",
+   "ml": 0,
+   "fee": 0,
+   "tr": 6,
+   "p": 110820021,
+   "from": 110830104,
+   "combo": {
+    "p": 110820023,
+    "pct": 25
+   },
+   "seen": false,
+   "c": [
+    [
+     110830013,
+     1
+    ],
+    [
+     610530010,
+     7
+    ],
+    [
+     610730025,
+     58
+    ],
+    [
+     610511014,
+     3
+    ],
+    [
+     610511015,
+     3
+    ],
+    [
+     610511019,
+     22
+    ],
+    [
+     610650017,
+     18
+    ],
+    [
+     610610016,
+     11
+    ],
+    [
+     610511037,
+     4
+    ]
+   ]
+  },
+  {
+   "race": "Light",
+   "prof": "Jewelcrafting",
+   "sub": "Staff",
+   "ml": 0,
+   "fee": 0,
+   "tr": 7,
+   "p": 110820023,
+   "from": 110820021,
+   "combo": null,
+   "seen": false,
+   "c": [
+    [
+     110830013,
+     1
+    ],
+    [
+     610530010,
+     4
+    ],
+    [
+     610730025,
+     29
+    ],
+    [
+     610511019,
+     8
+    ],
+    [
+     610650017,
+     3
+    ],
+    [
+     610610016,
+     4
+    ],
+    [
+     610511037,
+     1
+    ]
+   ]
+  },
+  {
+   "race": "Dark",
+   "prof": "Alchemy",
+   "sub": "Magicbook",
+   "ml": 0,
+   "fee": 0,
+   "tr": 6,
+   "p": 110520022,
+   "from": 110530105,
+   "combo": {
+    "p": 110520024,
+    "pct": 25
+   },
+   "seen": true,
+   "c": [
+    [
+     110530014,
+     1
+    ],
+    [
+     610530010,
+     7
+    ],
+    [
+     610730025,
+     58
+    ],
+    [
+     610511014,
+     3
+    ],
+    [
+     610511015,
+     3
+    ],
+    [
+     610511019,
+     22
+    ],
+    [
+     610660036,
+     18
+    ],
+    [
+     610610016,
+     11
+    ],
+    [
+     610511037,
+     4
+    ]
+   ]
+  },
+  {
+   "race": "Dark",
+   "prof": "Alchemy",
+   "sub": "Magicbook",
+   "ml": 0,
+   "fee": 0,
+   "tr": 7,
+   "p": 110520024,
+   "from": 110520022,
+   "combo": null,
+   "seen": true,
+   "c": [
+    [
+     110530014,
+     1
+    ],
+    [
+     610530010,
+     4
+    ],
+    [
+     610730025,
+     29
+    ],
+    [
+     610511019,
+     8
+    ],
+    [
+     610660036,
+     3
+    ],
+    [
+     610610016,
+     4
+    ],
+    [
+     610511037,
+     1
+    ]
+   ]
+  },
+  {
+   "race": "Light",
+   "prof": "Alchemy",
+   "sub": "Magicbook",
+   "ml": 0,
+   "fee": 0,
+   "tr": 6,
+   "p": 110520021,
+   "from": 110530104,
+   "combo": {
+    "p": 110520023,
+    "pct": 25
+   },
+   "seen": false,
+   "c": [
+    [
+     110530013,
+     1
+    ],
+    [
+     610530010,
+     7
+    ],
+    [
+     610730025,
+     58
+    ],
+    [
+     610511014,
+     3
+    ],
+    [
+     610511015,
+     3
+    ],
+    [
+     610511019,
+     22
+    ],
+    [
+     610660036,
+     18
+    ],
+    [
+     610610016,
+     11
+    ],
+    [
+     610511037,
+     4
+    ]
+   ]
+  },
+  {
+   "race": "Light",
+   "prof": "Alchemy",
+   "sub": "Magicbook",
+   "ml": 0,
+   "fee": 0,
+   "tr": 7,
+   "p": 110520023,
+   "from": 110520021,
+   "combo": null,
+   "seen": false,
+   "c": [
+    [
+     110530013,
+     1
+    ],
+    [
+     610530010,
+     4
+    ],
+    [
+     610730025,
+     29
+    ],
+    [
+     610511019,
+     8
+    ],
+    [
+     610660036,
+     3
+    ],
+    [
+     610610016,
+     4
+    ],
+    [
+     610511037,
+     1
+    ]
+   ]
+  },
+  {
+   "race": "Dark",
+   "prof": "Alchemy",
+   "sub": "Orb",
+   "ml": 0,
+   "fee": 0,
+   "tr": 6,
+   "p": 110620022,
+   "from": 110630105,
+   "combo": {
+    "p": 110620024,
+    "pct": 25
+   },
+   "seen": true,
+   "c": [
+    [
+     110630014,
+     1
+    ],
+    [
+     610530010,
+     7
+    ],
+    [
+     610730025,
+     58
+    ],
+    [
+     610511014,
+     3
+    ],
+    [
+     610511015,
+     3
+    ],
+    [
+     610511019,
+     22
+    ],
+    [
+     610660034,
+     18
+    ],
+    [
+     610610016,
+     11
+    ],
+    [
+     610511037,
+     4
+    ]
+   ]
+  },
+  {
+   "race": "Dark",
+   "prof": "Alchemy",
+   "sub": "Orb",
+   "ml": 0,
+   "fee": 0,
+   "tr": 7,
+   "p": 110620024,
+   "from": 110620022,
+   "combo": null,
+   "seen": true,
+   "c": [
+    [
+     110630014,
+     1
+    ],
+    [
+     610530010,
+     4
+    ],
+    [
+     610730025,
+     29
+    ],
+    [
+     610511019,
+     8
+    ],
+    [
+     610660034,
+     3
+    ],
+    [
+     610610016,
+     4
+    ],
+    [
+     610511037,
+     1
+    ]
+   ]
+  },
+  {
+   "race": "Light",
+   "prof": "Alchemy",
+   "sub": "Orb",
+   "ml": 0,
+   "fee": 0,
+   "tr": 6,
+   "p": 110620021,
+   "from": 110630104,
+   "combo": {
+    "p": 110620023,
+    "pct": 25
+   },
+   "seen": false,
+   "c": [
+    [
+     110630013,
+     1
+    ],
+    [
+     610530010,
+     7
+    ],
+    [
+     610730025,
+     58
+    ],
+    [
+     610511014,
+     3
+    ],
+    [
+     610511015,
+     3
+    ],
+    [
+     610511019,
+     22
+    ],
+    [
+     610660034,
+     18
+    ],
+    [
+     610610016,
+     11
+    ],
+    [
+     610511037,
+     4
+    ]
+   ]
+  },
+  {
+   "race": "Light",
+   "prof": "Alchemy",
+   "sub": "Orb",
+   "ml": 0,
+   "fee": 0,
+   "tr": 7,
+   "p": 110620023,
+   "from": 110620021,
+   "combo": null,
+   "seen": false,
+   "c": [
+    [
+     110630013,
+     1
+    ],
+    [
+     610530010,
+     4
+    ],
+    [
+     610730025,
+     29
+    ],
+    [
+     610511019,
+     8
+    ],
+    [
+     610660034,
+     3
+    ],
+    [
+     610610016,
+     4
+    ],
+    [
+     610511037,
+     1
+    ]
+   ]
+  },
+  {
+   "race": "Dark",
+   "prof": "Blacksmithing",
+   "sub": "Fist",
+   "ml": 0,
+   "fee": 0,
+   "tr": 6,
+   "p": 110920022,
+   "from": 110930105,
+   "combo": {
+    "p": 110920024,
+    "pct": 25
+   },
+   "seen": true,
+   "c": [
+    [
+     110930014,
+     1
+    ],
+    [
+     610530010,
+     7
+    ],
+    [
+     610710012,
+     58
+    ],
+    [
+     610511014,
+     3
+    ],
+    [
+     610511015,
+     3
+    ],
+    [
+     610511019,
+     22
+    ],
+    [
+     610620016,
+     18
+    ],
+    [
+     610610016,
+     11
+    ],
+    [
+     610511037,
+     4
+    ]
+   ]
+  },
+  {
+   "race": "Dark",
+   "prof": "Blacksmithing",
+   "sub": "Fist",
+   "ml": 0,
+   "fee": 0,
+   "tr": 7,
+   "p": 110920024,
+   "from": 110920022,
+   "combo": null,
+   "seen": true,
+   "c": [
+    [
+     110930014,
+     1
+    ],
+    [
+     610530010,
+     4
+    ],
+    [
+     610710012,
+     29
+    ],
+    [
+     610511019,
+     8
+    ],
+    [
+     610620016,
+     3
+    ],
+    [
+     610610016,
+     4
+    ],
+    [
+     610511037,
+     1
+    ]
+   ]
+  },
+  {
+   "race": "Light",
+   "prof": "Blacksmithing",
+   "sub": "Fist",
+   "ml": 0,
+   "fee": 0,
+   "tr": 6,
+   "p": 110920021,
+   "from": 110930104,
+   "combo": {
+    "p": 110920023,
+    "pct": 25
+   },
+   "seen": false,
+   "c": [
+    [
+     110930013,
+     1
+    ],
+    [
+     610530010,
+     7
+    ],
+    [
+     610710012,
+     58
+    ],
+    [
+     610511014,
+     3
+    ],
+    [
+     610511015,
+     3
+    ],
+    [
+     610511019,
+     22
+    ],
+    [
+     610620016,
+     18
+    ],
+    [
+     610610016,
+     11
+    ],
+    [
+     610511037,
+     4
+    ]
+   ]
+  },
+  {
+   "race": "Light",
+   "prof": "Blacksmithing",
+   "sub": "Fist",
+   "ml": 0,
+   "fee": 0,
+   "tr": 7,
+   "p": 110920023,
+   "from": 110920021,
+   "combo": null,
+   "seen": false,
+   "c": [
+    [
+     110930013,
+     1
+    ],
+    [
+     610530010,
+     4
+    ],
+    [
+     610710012,
+     29
+    ],
+    [
+     610511019,
+     8
+    ],
+    [
+     610620016,
+     3
+    ],
+    [
+     610610016,
+     4
+    ],
+    [
+     610511037,
+     1
+    ]
+   ]
+  }
+ ]
+}

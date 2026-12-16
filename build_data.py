@@ -6,6 +6,11 @@ not committed, the site has hourly prices and weekly sale speeds of its own).
   python build_data.py --server 12101      # any aion2.exchange server id (see /api/servers)
   python build_data.py --refresh-recipes   # re-extract recipes from aion2hub's crafting calculator
   python build_data.py --refresh-speeds    # refetch sale speeds now (otherwise cached for 12 h)
+  python build_data.py --offline           # no market requests: server list from the current app/data.json, no snapshot
+
+Manual recipes: data/manual_recipes.json holds recipes typed in from the game before aion2hub had them (Season 2,
+2026-12-16). They're merged in after aion2hub's: aion2hub wins wherever it has the same product for the same
+faction, the manual entry stays as the fallback, and any difference between the two is printed as a CONFLICT line.
 
 Sources: recipes and vendor prices from aion2hub.com (Global client data), supply request groups
 from wikily.gg, success tables from NC's probability disclosure (fetch_official_rates.py) and
@@ -111,10 +116,42 @@ def main():
             recipes.append(twin)
         used.update([rec['p']] + [c[0] for c in rec['c']] + ([rec['combo']['p']] if rec['combo'] else []))
     by_key = {v['i']: v for v in items.values() if v.get('i')}
+
+    man_file = DATA / 'manual_recipes.json'
+    manual = json.load(open(man_file, encoding='utf8')) if man_file.exists() else {'recipes': [], 'items': {}, 'vendor': {}}
+    name_of = lambda k: (by_key.get(k) or items.get(k) or {}).get('n') or (manual['items'].get(str(k)) or [str(k)])[0]  # noqa: E731
+    hub_has = {(r['p'], r['race']): r for r in recipes if not r.get('g')}
+    like, man_recs = {}, []   # like: manual recipe id -> the aion2hub recipe whose success rates and EXP it shares (Fist -> Mace)
+    for n, m in enumerate(manual['recipes']):
+        c = ([[m['from'], 1]] if m.get('from') else []) + [list(x) for x in m['c']]
+        if (m['p'], m['race']) in hub_has:   # aion2hub has it now: theirs wins, report any difference
+            h = hub_has[(m['p'], m['race'])]
+            want = sorted((name_of(k), q) for k, q in c)
+            got = sorted((name_of(k), q) for k, q in h['c'])
+            mc = m['combo'] and (name_of(m['combo']['p']), m['combo']['pct'])
+            hc = h['combo'] and (name_of(h['combo']['p']), h['combo']['pct'])
+            for field, a, b in (('materials', want, got), ('combo', mc, hc), ('fee', m['fee'], h['fee']), ('ml', m['ml'], h['ml'])):
+                bare = sorted((name_of(k), q) for k, q in m['c'])   # aion2hub may leave out the transfer material: not a conflict
+                if a != b and not (field == 'materials' and bare == got):
+                    print(f"CONFLICT {name_of(m['p'])} ({m['race']}): {field} manual {a} vs aion2hub {b}")
+            continue
+        rec = {'id': 3_000_000_000 + n, 'p': m['p'], 'y': 1, 'prof': m['prof'], 'ml': m['ml'], 'race': m['race'], 'fee': m['fee'],
+               'combo': m['combo'], 'c': c}
+        for f in ('tr', 'alias'):
+            if m.get(f):
+                rec[f] = m[f]
+        recipes.append(rec)
+        man_recs.append(rec)
+        if m.get('like'):
+            like[str(rec['id'])] = str(m['like'])
+        if m.get('g_twin'):
+            recipes.append(dict(rec, id=rec['id'] + 1_000_000_000, g=1, combo=None, c=[list(x) for x in c]))
+        used.update([rec['p']] + [x[0] for x in c] + ([rec['combo']['p']] if rec['combo'] else []) + ([rec['alias']] if rec.get('alias') else []))
+
     item_out = {}
     for k in used:
-        v = by_key.get(k) or items.get(k) or {'n': str(k), 'g': None}
-        item_out[str(k)] = [v.get('n') or str(k), v.get('g')]
+        v = by_key.get(k) or items.get(k)
+        item_out[str(k)] = [v.get('n') or str(k), v.get('g')] if v else (manual['items'].get(str(k)) or [str(k), None])[:2]
 
     rates = {}
     for k, v in rates_raw.items():
@@ -133,6 +170,7 @@ def main():
 
     # NPC vendor prices (fetch_vendor.py): keep the cheapest offer paid in Kina
     vendor_raw = json.load(open(DATA / 'vendor.json', encoding='utf8')) if (DATA / 'vendor.json').exists() else {}
+    vendor_raw = {**manual.get('vendor', {}), **vendor_raw}
     vendor = {}
     for k, offers in vendor_raw.items():
         kina = [o for o in offers if isinstance(offers, list) and 'Kina' in (o.get('currency') or '')] if isinstance(offers, list) else []
@@ -164,7 +202,8 @@ def main():
                            'deliver': ', '.join(f'{n} {t}' for n, t in tabs)})
 
     # Gear doesn't stack: each item takes one of the 10 sale slots
-    gear = sorted({k for code, v in items.items() if code.startswith('equip_') and str(v.get('i')) in item_out for k in [str(v['i'])]})
+    gear = sorted({k for code, v in items.items() if code.startswith('equip_') and str(v.get('i')) in item_out for k in [str(v['i'])]}
+                  | {str(r['p']) for r in man_recs if r['p'] < 600_000_000})   # item ids under 6e8 are gear
 
     # Crafting EXP per successful craft: measured values (data/exp_measured.json) where known, otherwise an
     # estimate from grade and recipe level. Rough anchors: base materials 20 (batch x10/x30: 112),
@@ -190,7 +229,27 @@ def main():
         if y >= 10:
             single = single * 5.6                  # batch recipes: 112 vs 20 measured
         exp[str(r['id'])] = [round(single), 'e']
+    for r in man_recs:   # manual recipes: the EXP of their look-alike, or the same estimate
+        rid = str(r['id'])
+        if like.get(rid) in exp:
+            exp[rid] = exp[like[rid]]
+        else:
+            grade = item_out[str(r['p'])][1]
+            exp[rid] = [383 + 11 * (r['ml'] - 51) if r['ml'] >= 51 else {'Epic': 600, 'Unique': 1500}.get(grade, 600), 'e']
+    for rid, src in like.items():   # and their success tables
+        if src in official:
+            official[rid] = official[src]
+        if src in rates:
+            rates[rid] = rates[src]
 
+    if '--offline' in args:   # keep the server list and first server of the current data.json, fetch nothing
+        old = json.load(open(APP / 'data.json', encoding='utf8'))
+        out = dict(old, recipesBuilt=hub.get('builtAt'), items=item_out, recipes=recipes, rates=rates, official=official,
+                   vendor=vendor, groups=groups, gear=gear, exp=exp)
+        (APP / 'data.json').write_text(json.dumps(out, separators=(',', ':'), ensure_ascii=False), encoding='utf8')
+        print(f"{len(recipes)} recipes ({len(man_recs)} manual), {len(item_out)} items, {len(official)} official success tables, "
+              f"{len(vendor)} vendor prices (offline: no prices or sale speeds; {(APP / 'data.json').stat().st_size // 1024} KB)")
+        return
     servers = get('https://aion2.exchange/api/servers')['servers']
     srv = next(s for s in servers if s['server_id'] == server_id)
     market = market_items(server_id)
