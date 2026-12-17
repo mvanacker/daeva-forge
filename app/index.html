@@ -773,12 +773,13 @@ let memo = new Map();
 function unitCost(k, stack){
   if(memo.has(k)) return memo.get(k);
   const buy = price(k);
-  let craft = null;
+  let craft = null, partial = null;   // partial: a recipe for it with an unpriced material somewhere below
   if(!stack.has(k)){
     stack.add(k);
     for(const o of (BY_OUT[k] || [])){
       const c = craftUnit(o.r, o.as, stack);
       if(c && isFinite(c.v) && (!craft || c.v < craft.v)) craft = c;
+      else if(c && c.partial && !partial) partial = c;
     }
     stack.delete(k);
   }
@@ -792,8 +793,9 @@ function unitCost(k, stack){
   const pref = S.src[k] || (S.sourcing === 'buy' ? 'buy' : 'cheapest');
   const ways = {buy: buy && {v:buy.v, how:'buy'}, craft: craft && {v:craft.v, how:'craft', r:craft.r}, morph: morph && {v:morph.v, how:'morph', from:morph.from}};
   // the chosen way if it's available, otherwise the cheapest one there is
-  const pick = ways[pref] || Object.values(ways).filter(Boolean).sort((a, b) => a.v - b.v)[0] || null;
-  const res = {pick, buy, craft, morph};
+  // (crafting chosen but not priceable: no price, so the breakdown opens it and asks for the missing one)
+  const pick = ways[pref] || (pref === 'craft' && partial ? null : Object.values(ways).filter(Boolean).sort((a, b) => a.v - b.v)[0] || null);
+  const res = {pick, buy, craft, morph, partial: craft ? null : partial};
   if(stack.size === 0) memo.set(k, res);
   return res;
 }
@@ -809,6 +811,14 @@ function matsOf(r, stack){
   const skip = skipOf(r, stack);
   return skip ? r.c.map(([k, q], i) => [k, i ? q * (1 - skip) : q]) : r.c;
 }
+// What has no price behind an unpriced material: itself, or if it can be crafted, what its recipe lacks
+function missingOf(k, stack, out = new Set()){
+  const u = unitCost(k, stack);
+  if(u.pick) return out;
+  if(u.partial && !stack.has(String(k))){ const st = new Set(stack); st.add(String(k)); for(const [ck] of matsOf(u.partial.r, st)) missingOf(ck, st, out) }
+  else out.add(String(k));
+  return out;
+}
 function attemptCost(r, stack){
   let total = r.fee || 0, missing = [];
   for(const [k, q] of matsOf(r, stack)){
@@ -821,12 +831,13 @@ function attemptCost(r, stack){
 function craftUnit(r, as, stack){
   const s = successOf(r);
   if(s.p == null) return null;
-  const a = attemptCost(r, stack);
-  if(a.missing.length) return null;
   const c = r.combo ? r.combo.pct/100 : 0;
   // a transfer step's Combo result is the next step up, so it serves wherever the ordinary one would
   const share = as === 'base' ? (r.tr ? 1 : 1 - c) : c;
   if(share <= 0) return null;
+  const a = attemptCost(r, stack);
+  // some material has no price: still a way to make it (the breakdown opens it so the price can be filled in), unpriced
+  if(a.missing.length) return {v: NaN, r, left: null, partial: true, att: 1 / (s.p * share * r.y)};
   let credit = 0, left = null;
   const otherKey = as === 'base' ? (r.combo && !r.tr ? r.combo.p : null) : r.p;
   if(S.credit && otherKey != null){
@@ -1252,9 +1263,11 @@ function treeRows(k, qty, depth, path, stack, ctx){
   const buyOpt = !u.buy ? `<span class="opt-own">${own}</span>`
     : u.buy.kind === 'manual' ? `<span class="opt-own">${own}<button type="button" class="chip" data-clear="${k}" aria-label="Clear your price for ${esc(nm[0])}">× clear</button></span>`
     : `<button type="button" class="opt" data-src="${k}" data-v="buy" aria-pressed="${how === 'buy'}"><span>Buy</span><b>${kina(u.buy.v)}</b><span class="sub">${buyLabel}</span></button>`;
-  const craftOpt = u.craft ? `<button type="button" class="opt" data-src="${k}" data-v="craft" aria-pressed="${how === 'craft'}"><span>Craft</span><b>${u.craft.free ? 'free' : kina(u.craft.v)}</b><span class="sub">${esc(pl(u.craft.r.prof))} ${lvText(u.craft.r)}</span></button>` : '';
+  // no other way to get it, or crafting chosen: open the unpriced recipe so the missing price can be found and entered
+  const way = how || (u.partial && (!u.pick || chosen === 'craft') ? 'craft' : null), cr = u.craft || u.partial;
+  const craftOpt = cr ? `<button type="button" class="opt" data-src="${k}" data-v="craft" aria-pressed="${way === 'craft'}"><span>Craft</span><b>${cr.partial ? '?' : cr.free ? 'free' : kina(cr.v)}</b><span class="sub">${cr.partial ? '<span class="lastask">price missing</span>' : esc(pl(cr.r.prof)) + ' ' + lvText(cr.r)}</span></button>` : '';
   const morphOpt = u.morph ? `<button type="button" class="opt" data-src="${k}" data-v="morph" aria-pressed="${how === 'morph'}"><span>Morph</span><b>${kina(u.morph.v)}</b><span class="sub">from ${u.morph.n === 2 ? '½ ' : u.morph.n === 3 ? '⅓ ' : u.morph.n > 1 ? '1/' + u.morph.n + ' ' : ''}${esc(item(u.morph.from)[0])}</span></button>` : '';
-  const open = how === 'craft' && depth < 10 && !stack.has(String(k));
+  const open = way === 'craft' && depth < 10 && !stack.has(String(k));
   const fold = folded => open ? ` data-fold="${esc(String(k))}" data-folded="${folded ? 1 : 0}"` : '';
   const caret = folded => open ? `<button type="button" class="fold"${fold(folded)} aria-expanded="${!folded}" aria-label="${folded ? 'Show' : 'Hide'} what ${esc(nm[0])} is made of">${folded ? '▸' : '▾'}</button>` : '<span class="fold-sp"></span>';
   let cost = u.pick ? need * u.pick.v : null;
@@ -1266,14 +1279,14 @@ function treeRows(k, qty, depth, path, stack, ctx){
   const ownInline = ctx ? `<label class="owninline">Owned<span class="ownbox">${ownInput}${ownReset(false)}</span></label>` : '';
   let kids = null, note = '';
   if(open){
-    const c = u.craft, L = c.left, att = need * c.att;
+    const c = cr, L = c.left, att = need * c.att;
     // leftovers named by kind, not by item: the row above already names it
     const up = c.r.combo ? item(c.r.combo.p)[0] : '', splendent = /Splendent/.test(up);
     const kind = !L ? '' : c.r.combo && String(L.k) === String(c.r.combo.p) ? (splendent ? 'Splendent' : 'upgrade') : (splendent ? 'non-Splendent' : 'ordinary');
     const skip = skipOf(c.r, new Set([...stack, String(k)]));
     note = [c.r.tr ? 'transfer, always succeeds' + (skip ? `; a Combo on the step before skips it ${Math.round(skip * 100)}% of the time` : '') : c.r.g ? 'guaranteed, no Combo' : `about ${fmtQty(att)} attempt${att === 1 ? '' : 's'}`]
       .concat(!L ? [] : [`${kind} leftovers ${L.trashed ? 'trashed' : 'sold'}`])
-      .concat(c.free ? ['leftovers pay for it'] : []).join(' · ');
+      .concat(c.free ? ['leftovers pay for it'] : []).concat(c.partial ? [`no price for ${[...missingOf(k, stack)].map(m => esc(item(m)[0])).join(', ')}`] : []).join(' · ');
     const st = new Set(stack); st.add(String(k));
     const saved0 = ctx ? ctx.saved : 0;
     kids = matsOf(c.r, st).map(([ck, cq]) => treeRows(ck, att * cq, depth + 1, id, st, ctx));
@@ -1344,7 +1357,7 @@ function singleSheet(e){
     <p class="notes" style="margin:0 0 10px">${s.locked ? `<span class="loss">Needs ${esc(pl(r.prof))} Lv ${r.ml}; you're at ${S.mastery[r.prof] || 1}.</span> ` : ''}${r.tr ? transferNote(r, skip) : r.g ? 'Guaranteed craft: always succeeds, never Combos and makes Bound gear.' : s.p ? `${pct(s.p)} success, so about ${fmtQty(A)} attempt${A === 1 ? '' : 's'}.` : 'Success chance unknown: quantities are for one attempt.'}${guideLink(r)}</p>
     ${foldBar(nodes, clearOwned + copyLink())}<div class="mtable"><table><thead><tr><th>Material</th><th class="num q">Qty</th><th>Buy or craft (each)</th><th class="num own">Owned</th><th class="num">Cost</th></tr></thead>
     <tbody>${lines}<tr><td colspan="4"><b>Expected cost</b>${fee ? ' (incl. fees ' + kina(fee) + ')' : ''}${clearOwned ? ' ' + clearOwned : ''}</td><td class="num"><b>${kina(ctx.sum + fee)}</b></td></tr></tbody></table></div>
-    ${e.missing.length ? `<div class="notes" style="margin-top:10px"><p class="loss">No price for ${e.missing.map(k => esc(item(k)[0])).join(', ')}. Enter one to complete the cost.</p></div>` : ''}
+    ${e.missing.length ? `<div class="notes" style="margin-top:10px"><p class="loss">No price for ${[...new Set(e.missing.flatMap(k => [...missingOf(k, new Set([String(r.p)]))]))].map(k => esc(item(k)[0])).join(', ')}. Enter one to complete the cost.</p></div>` : ''}
   </div></div>`;
 }
 function sheet(e){
