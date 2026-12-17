@@ -628,13 +628,13 @@ function syncUrl(){
   if(location.pathname + location.search !== url) try{ history.replaceState(null, '', url) }catch(e){}
 }
 // A small ↗ after an item's name, to its page (hosted site only; every craftable item has one, and every material
-// of those recipes: hosting.py's item_pages)
+// and Combo result of those recipes: hosting.py's item_pages)
 let PAGE_SLUGS = null;
 function pageLink(k){
   if(!S.hosted) return '';
   PAGE_SLUGS ??= (() => {
     const rs = S.data.recipes.filter(r => (r.ml > 0 || r.tr || r.g) && !QUEST_TOOL.test(item(r.p)[0])), s = new Set(rs.map(r => slugOf(item(r.p)[0])));
-    for(const r of rs) if(!r.g) for(const [k] of r.c) s.add(slugOf(item(k)[0]));
+    for(const r of rs) if(!r.g){ for(const [k] of r.c) s.add(slugOf(item(k)[0])); if(r.combo) s.add(slugOf(item(r.combo.p)[0])) }
     return s;
   })();
   const nm = item(k)[0], slug = slugOf(nm);

@@ -94,6 +94,22 @@ def fix_logs(rec):
         rec['c'] = [[YGG_TO_ASVATA.get(k, k), q] for k, q in rec['c']]
 
 
+# Gear is per faction (Artisan's Splendent Orichalcum Greatsword: 110130013 Elyos, 110130014 Asmodian), and a recipe
+# can only take its own faction's. aion2hub gives the Asmodian Dark and Ebony Dragon Lord Greatsword steps the Elyos one,
+# which no Asmodian recipe makes, so the calculator couldn't price them: swap any such item for its namesake from the
+# recipe's faction (by app/info.json, the game's own item data).
+def fix_factions(recipes):
+    info = json.load(open(ROOT / 'app' / 'info.json', encoding='utf8'))
+    side = {'Light': 'Elyos', 'Dark': 'Asmodians'}
+    twin = {(v.get('n'), v.get('r')): int(k) for k, v in info.items() if v.get('r') in side.values()}
+    swap = lambda k, race: (twin.get((info[str(k)].get('n'), side[race]), k)   # noqa: E731
+                            if info.get(str(k), {}).get('r') in side.values() and info[str(k)]['r'] != side[race] else k)
+    for rec in recipes:
+        rec['c'] = [[swap(k, rec['race']), q] for k, q in rec['c']]
+        if rec['combo']:
+            rec['combo'] = dict(rec['combo'], p=swap(rec['combo']['p'], rec['race']))
+
+
 # Guaranteed Dragon Lord crafts (Nov 4 2026 patch): every ordinary True/Star Dragon Lord craft got a twin recipe with
 # the same materials and mastery level (the user, in-game, 2026-11-08) that always succeeds, never Combos and makes
 # Bound gear. aion2hub predates it, so it's added here (`g`; id offset by 1e9 to stay unique).
@@ -159,6 +175,8 @@ def main():
             recipes.append(dict(rec, id=rec['id'] + 1_000_000_000, g=1, combo=None, c=[list(x) for x in c]))
         used.update([rec['p']] + [x[0] for x in c] + ([rec['combo']['p']] if rec['combo'] else []) + ([rec['alias']] if rec.get('alias') else []))
 
+    fix_factions(recipes)
+    used.update(k for rec in recipes for k, _ in rec['c'])
     item_out = {}
     for k in used:
         v = by_key.get(k) or items.get(k)

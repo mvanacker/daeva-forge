@@ -148,8 +148,8 @@ def item_pages(data):
     for r in recs:
         by.setdefault(slug_of(name(r['p'])), []).append(r)
     grade_of = lambda k: data['items'].get(str(k), ['', ''])[1] or 'Common'
-    combos = {}   # Combo product -> what Combos into it
-    users, mat_keys = {}, {}   # material -> the recipes using it; materials without a recipe -> their item key
+    combos, combo_of = {}, {}   # Combo product -> what Combos into it; and the recipes that do
+    users, mat_keys = {}, {}   # material -> the recipes using it; items without a recipe (materials, Combo-only gear) -> their key
     for r in recs:
         if r.get('g'):
             continue
@@ -158,6 +158,12 @@ def item_pages(data):
             users.setdefault(s, []).append(r)
             if s not in by:
                 mat_keys.setdefault(s, k)
+        if r['combo'] and r['combo']['p'] != r['p']:   # some Combos just make extra of the same item
+            s = slug_of(name(r['combo']['p']))
+            combos.setdefault(s, set()).add(r['p'])
+            combo_of.setdefault(s, []).append(r)
+            if s not in by:
+                mat_keys.setdefault(s, r['combo']['p'])
     # item names in their rarity colour, as in the calculator; the ones with a page are links (app/index.html's pageLink)
     link = lambda k: (f'<a class="ilink g-{e(grade_of(k))}" href="/item/{slug_of(name(k))}">{e(name(k))}</a>' if slug_of(name(k)) in by or slug_of(name(k)) in mat_keys
                       else f'<span class="g-{e(grade_of(k))}" data-tip="{k}">{e(name(k))}</span>')
@@ -182,12 +188,6 @@ def item_pages(data):
             + '</ul>\n'
             for prof, g in sorted(groups.items(), key=lambda x: -len(x[1]))))
 
-    for r in recs:
-        if r.get('g'):
-            continue
-        if r['combo']:
-            if r['combo']['p'] != r['p']:   # some Combos just make extra of the same item
-                combos.setdefault(slug_of(name(r['combo']['p'])), set()).add(r['p'])
     twin = twins(data)
     out = {}
     for slug, rs in sorted(by.items()):
@@ -244,8 +244,8 @@ def item_pages(data):
                      # for the all-items page: each profession that makes it, at its lowest level (transfer steps last)
                      'profs': {PROF_LABEL.get(r['prof'], r['prof']): ('transfer', 1000 + r['tr']) if r.get('tr') else (f'Lv {r["ml"]}', r['ml'])
                                for r in sorted(rs, key=lambda r: -r['ml']) if not r.get('g')}}
-    # Materials nobody crafts (ores, drops, vendor tools): what the game says about them, where to buy them, every
-    # recipe that uses them; figures() adds the market price by region once a day.
+    # Items no recipe makes: materials (ores, drops, vendor tools) and Combo-only gear. What the game says about them,
+    # where they come from (a vendor, a Combo), every recipe that uses them; figures() adds the market price once a day.
     info = json.load(open(APP / 'info.json', encoding='utf8'))
     vendor = data.get('vendor', {})
     for slug, k in sorted(mat_keys.items()):
@@ -254,26 +254,40 @@ def item_pages(data):
         if str(k) in vendor:
             cost, who, where = vendor[str(k)]
             facts.append(f'<li>{icon("box")}<span><b>Sold by</b> the {e(who)} in {e(where)} for {kina(cost)} Kina</span></li>')
-        elif i.get('o'):   # (the game's text says "Merchant NPC" for the vendor ones)
+        elif i.get('o') and slug not in combo_of:   # (the game says "Merchant NPC" for the vendor ones, "Crafting" for Combos)
             facts.append(f'<li>{icon("spark")}<span><b>Obtained from</b> {e(", ".join(i["o"]))}</span></li>')
         n, blocks = used_in(slug)
-        races = {r['race'] for r in users[slug]}
+        src = sorted(combo_of.get(slug, ()), key=lambda r: (name(r['p']), r['race']))   # the recipes it's a Combo of
+        races = {r['race'] for r in users.get(slug, []) + src}
         kind = i.get('c') or 'Material'
+        calc = ''
+        if src:
+            seen = {}
+            for r in src:
+                seen.setdefault(slug_of(name(r['p'])), r)
+            facts.insert(0, f'<li>{icon("spark")}<span><b>Combo from</b> '
+                         + ', '.join(f'{link(r["p"])} ({r["combo"]["pct"]}%)' for r in seen.values()) + '</span></li>')
+            calc = (f'<a class="btn go" id="openCalc" href="/?item={slug_of(name(src[0]["p"]))}" rel="nofollow">'
+                    f'Open {e(name(src[0]["p"]))} in calculator{icon("arrow")}</a>')
+        lede = e(kind) + (', a Combo result' if src else '') + (f', used to craft {n} item{"s" if n != 1 else ""}' if n or not src else '')
         card = (f'<section class="settings itempage" id="itemCard" aria-label="{e(nm)}">\n'
-                f'    <h1 class="card-title"><span><span class="g-{e(grade)}" data-tip="{k}">{e(nm)}</span>: price and uses</span></h1>\n'
+                f'    <h1 class="card-title"><span><span class="g-{e(grade)}" data-tip="{k}">{e(nm)}</span>: {"Combo and price" if src else "price and uses"}</span></h1>\n'
                 f'    {ICONS}\n'
-                f'    <p class="lede">{e(kind)}, used to craft {n} item{"s" if n != 1 else ""}'
+                f'    <p class="lede">{lede}'
                 + (f'<span class="tag">{FACTION[next(iter(races))]} only</span>' if len(races) == 1 else '') + '</p>\n'
                 + (f'    <p class="gamedesc">{e(i["d"])}</p>\n' if i.get('d') else '')
-                + '    <div class="itemcost"><!--typical--></div>\n'
+                + f'    <div class="itemcost"><!--typical-->{calc}</div>\n'
                 + (f'    <ul class="facts">{"".join(facts)}</ul>\n' if facts else '')
                 + '    <!--regions-->\n'
                 + blocks
                 + '  </section>')
+        uses = f'the {n} item{"s" if n != 1 else ""} crafted with it'
         out[slug] = {'file': f'item/{slug}.html', 'path': f'/item/{slug}', 'name': nm, 'tagline': 'AION 2 crafting calculator', 'mat': k,
-                     'title': f'{nm}: AION 2 Market Price and Crafting Uses – Daeva Forge',
-                     'description': f'What {nm} sells for on the AION 2 market in each region, where it comes from, and the {n} '
-                                    f'item{"s" if n != 1 else ""} crafted with it. Free crafting calculator.',
+                     'combo': name(src[0]['p']) if src else None,
+                     'title': f'{nm}: AION 2 {"Combo Recipe" if src else "Crafting Uses"} and Market Price – Daeva Forge',
+                     'description': (f'How to get {nm} in AION 2: a {src[0]["combo"]["pct"]}% Combo when crafting {name(src[0]["p"])}. '
+                                     f'Its market price in each region{", and " + uses if n else ""}. Free crafting calculator.' if src else
+                                     f'What {nm} sells for on the AION 2 market in each region, where it comes from, and {uses}. Free crafting calculator.'),
                      'card': card, 'grade': grade, 'races': races, 'profs': {}, 'uses': n}
     return out
 
@@ -374,7 +388,8 @@ def items_page(items):
     """/items: every item page, by profession, so people and crawlers can find them from the home page."""
     e = lambda s: html.escape(s, quote=True)
     style, header, footer = shell()
-    mats = {s: p for s, p in items.items() if p.get('mat')}
+    mats = {s: p for s, p in items.items() if p.get('mat') and not p.get('combo')}
+    combo = {s: p for s, p in items.items() if p.get('combo')}
     items = {s: p for s, p in items.items() if not p.get('mat')}
     sections = []
     for prof in ('Blacksmithing', 'Armorsmithing', 'Handicrafting', 'Alchemy', 'Cooking'):
@@ -385,11 +400,12 @@ def items_page(items):
                       for (lv, _), slug, p in rows)
         sections.append(f'<section class="settings allitems" aria-label="{prof}"><h2 class="card-title">{prof} <span class="n">{len(rows)}</span></h2>'
                         f'<ul>{lis}</ul></section>')
-    lis = ''.join((f'<li data-f="{FACTION[next(iter(p["races"]))]}">' if len(p['races']) == 1 else '<li>')
-                  + f'<a class="g-{e(p["grade"])}" href="{p["path"]}">{e(p["name"])}</a><span class="lv">used in {p["uses"]}</span></li>'
-                  for p in sorted(mats.values(), key=lambda p: p['name']))
-    sections.append(f'<section class="settings allitems" aria-label="Materials"><h2 class="card-title">Materials <span class="n">{len(mats)}</span></h2>'
-                    f'<ul>{lis}</ul></section>')
+    for title, group, sub in (('Combo results', combo, lambda p: f'Combo of {e(p["combo"])}'), ('Materials', mats, lambda p: f'used in {p["uses"]}')):
+        lis = ''.join((f'<li data-f="{FACTION[next(iter(p["races"]))]}">' if len(p['races']) == 1 else '<li>')
+                      + f'<a class="g-{e(p["grade"])}" href="{p["path"]}">{e(p["name"])}</a><span class="lv">{sub(p)}</span></li>'
+                      for p in sorted(group.values(), key=lambda p: p['name']))
+        sections.append(f'<section class="settings allitems" aria-label="{title}"><h2 class="card-title">{title} <span class="n">{len(group)}</span></h2>'
+                        f'<ul>{lis}</ul></section>')
     css = ('<style>.home{color:inherit;text-decoration:none}.allitems{display:block}.allitems ul{columns:3 240px;column-gap:28px;margin:12px 0;padding:0;list-style:none}'
            '.allitems li{break-inside:avoid;padding:3px 0;font-size:14px}.allitems li a{text-decoration:none}.allitems li a:hover{text-decoration:underline}'
            '.allitems .lv{display:block;font-size:11.5px;color:var(--muted)}'
@@ -398,7 +414,7 @@ def items_page(items):
     body = (f'{style}{css}<div class="wrap">{header}'
             '<section class="settings intro allitems"><h1 class="card-title">All craftable items</h1>'
             f'<p>Every item Daeva Forge can price, {len(items)} in all, by profession, highest level first. Each page shows the recipe '
-            'and what one costs to craft on your server. Materials nobody crafts are at the end, with their market price and every recipe using them. '
+            'and what one costs to craft on your server. Combo-only items and materials nobody crafts are at the end, with their market price. '
             'Or go back to the <a href="/">calculator</a>.</p>'
             f'<p>Dragon Lord gear: <a href="{GUIDE_LINK}">guaranteed or old recipe?</a></p>'
             '<div class="seg" role="group" aria-label="Faction"><button type="button" data-v="Elyos">Elyos</button>'
