@@ -55,8 +55,8 @@ def kr_names(keys):
     for n, k in enumerate(todo, 1):
         try:
             cache[k] = get(f'https://aion2.plaync.com/api/gameconst/item?id={k}&enchantLevel=0&lang=ko').get('name')
-        except Exception:
-            cache[k] = None
+        except Exception:  # not cached, so the next run tries again
+            continue
         if n % 50 == 0:
             cache_file.write_text(json.dumps(cache, ensure_ascii=False), encoding='utf8')
             print(f'names {n}/{len(todo)}', flush=True)

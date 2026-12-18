@@ -3,7 +3,7 @@
   python recipe_diff.py [build.log]   # prints a short summary; exit 0 = changed, 1 = unchanged, 2 = looks broken (don't publish)
 
 Recipes are compared by product name, faction and guaranteed or not, so new ids alone don't count as a change. A build
-that lost more than a tenth of the recipes is taken as aion2hub having trouble, not as the game removing them.
+that lost more than a tenth of its recipes, success tables or supply requests is taken as a source having trouble, not as the game removing them.
 The log's CONFLICT lines (manual recipe vs aion2hub, see build_data.py) are counted too.
 """
 import json, subprocess, sys
@@ -30,9 +30,11 @@ def main():
     if len(sys.argv) > 1 and Path(sys.argv[1]).exists():
         conflicts = sum(line.startswith('CONFLICT') for line in open(sys.argv[1], encoding='utf8'))
     a, b = index(old), index(new)
-    if len(b) < 0.9 * len(a):
-        print(f'only {len(b)} recipes, {len(a)} before: aion2hub looks broken, not publishing')
-        return 2
+    for what, n_old, n_new in [('recipes', len(a), len(b)), ('success tables', len(old['official']), len(new['official'])),
+                               ('supply request groups', len(old['groups']), len(new['groups']))]:
+        if n_new < 0.9 * n_old:
+            print(f'only {n_new} {what}, {n_old} before: a source looks broken, not publishing')
+            return 2
     added = sorted({k[0] for k in b.keys() - a.keys()})
     removed = sorted({k[0] for k in a.keys() - b.keys()})
     changed = sorted({k[0] for k in a.keys() & b.keys() if a[k] != b[k]})
