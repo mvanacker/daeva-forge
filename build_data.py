@@ -8,9 +8,12 @@ not committed, the site has hourly prices and weekly sale speeds of its own).
   python build_data.py --refresh-speeds    # refetch sale speeds now (otherwise cached for 12 h)
   python build_data.py --offline           # no market requests: server list from the current app/data.json, no snapshot
 
-Manual recipes: data/manual_recipes.json holds recipes typed in from the game before aion2hub had them (Season 2,
-2026-12-16). They're merged in after aion2hub's: aion2hub wins wherever it has the same product for the same
-faction, the manual entry stays as the fallback, and any difference between the two is printed as a CONFLICT line.
+aion2hub is the recipe source by default: .github/workflows/recipes.yml runs --refresh-recipes --offline once a day and
+commits, deploys and pings any change (recipe_diff.py). Its known gaps are patched here (transfer materials, Asvata logs,
+faction and Bound items, guaranteed twins). Manual recipes: data/manual_recipes.json holds recipes typed in from the game
+while aion2hub lacks them (Season 2 until 2026-12-17). They're merged in after aion2hub's: aion2hub wins wherever it has
+the same product for the same faction, the manual entry stays as the fallback, and any difference is printed as a
+CONFLICT line.
 
 Sources: recipes and vendor prices from aion2hub.com (Global client data), supply request groups
 from wikily.gg, success tables from NC's probability disclosure (fetch_official_rates.py) and
@@ -73,7 +76,22 @@ TRANSFER_STEPS = {'Combo_005': (1, '_001'), '_007': (2, 'Combo_001'), 'Combo_006
                   '_008': (4, 'Combo_006'), 'Combo_007': (5, '_008')}  # this item: (step, the previous item)
 
 
+# Season 2 (Dec 16 2026): steps 6 and 7 are new items of the next grade (e for Heroic): Horned/Noble Dragon Lord
+# (_003) from Splendent Ebony/Wise (u, Combo_007), and Splendent Horned/Noble (Combo_003) from those. aion2hub leaves
+# the previous item out here too.
+def add_transfer_s2(rec, code, key):
+    m = re.match(r'(.*_)e(_craftdraconic)(Combo)?_003([a-z]_\w+)$', code)
+    if rec['ml'] != 0 or not m:
+        return False
+    rec['tr'] = 7 if m.group(3) else 6
+    prev = m.group(1) + ('e' + m.group(2) + '_003' if m.group(3) else 'u' + m.group(2) + 'Combo_007') + m.group(4)
+    rec['c'].insert(0, [key(prev), 1])
+    return True
+
+
 def add_transfer(rec, code, key):
+    if add_transfer_s2(rec, code, key):
+        return
     m = re.match(r'(.*craftdraconic)((?:Combo)?_\d{3})([a-z]_\w+)$', code)
     if rec['ml'] != 0 or not m or m.group(2) not in TRANSFER_STEPS:
         return
@@ -92,6 +110,14 @@ YGG_TO_ASVATA = {610650011: 610650012, 610650013: 610650014, 610650015: 61065001
 def fix_logs(rec):
     if rec['race'] == 'Dark':
         rec['c'] = [[YGG_TO_ASVATA.get(k, k), q] for k, q in rec['c']]
+
+
+# Bound and tradeable versions of an item are interchangeable in recipes (the user, in-game). aion2hub sometimes lists
+# the Bound one (Rampaging Fearsome Mind (Bound) in the Season 2 gear), which has no market price: use the tradeable one.
+def fix_bound(recipes, names):
+    key_of = {n: k for k, n in names.items() if not n.endswith(' (Bound)')}
+    for rec in recipes:
+        rec['c'] = [[key_of.get(names.get(k, '')[:-8], k) if names.get(k, '').endswith(' (Bound)') else k, q] for k, q in rec['c']]
 
 
 # Gear is per faction (Artisan's Splendent Orichalcum Greatsword: 110130013 Elyos, 110130014 Asmodian), and a recipe
@@ -132,6 +158,8 @@ def main():
     for r in hub['recipes']:
         if r['p'] not in items:
             continue
+        if re.search(r'craftdraconic_006[a-z]_', r['p']):   # aion2hub's guaranteed twins (a Bound item): guaranteed() adds them
+            continue
         rec = {'id': r['id'], 'p': key(r['p']), 'y': r['y'], 'prof': r['prof'], 'ml': r['ml'],
                'race': r['race'], 'fee': r['fee'],
                'combo': {'p': key(r['combo']['p']), 'pct': r['combo']['pct']} if r.get('combo') else None,
@@ -147,6 +175,8 @@ def main():
     man_file = DATA / 'manual_recipes.json'
     manual = json.load(open(man_file, encoding='utf8')) if man_file.exists() else {'recipes': [], 'items': {}, 'vendor': {}}
     name_of = lambda k: (by_key.get(k) or items.get(k) or {}).get('n') or (manual['items'].get(str(k)) or [str(k)])[0]  # noqa: E731
+    names = {**{int(k): v[0] for k, v in manual['items'].items()}, **{v['i']: v['n'] for v in items.values() if v.get('i') and v.get('n')}}
+    fix_factions(recipes); fix_bound(recipes, names)   # aion2hub's recipes as the game has them, before comparing
     hub_has = {(r['p'], r['race']): r for r in recipes if not r.get('g')}
     like, man_recs = {}, []   # like: manual recipe id -> the aion2hub recipe whose success rates and EXP it shares (Fist -> Mace)
     for n, m in enumerate(manual['recipes']):
@@ -175,12 +205,14 @@ def main():
             recipes.append(dict(rec, id=rec['id'] + 1_000_000_000, g=1, combo=None, c=[list(x) for x in c]))
         used.update([rec['p']] + [x[0] for x in c] + ([rec['combo']['p']] if rec['combo'] else []) + ([rec['alias']] if rec.get('alias') else []))
 
-    fix_factions(recipes)
+    fix_factions(recipes); fix_bound(recipes, names)   # and the manual ones
     used.update(k for rec in recipes for k, _ in rec['c'])
     item_out = {}
     for k in used:
         v = by_key.get(k) or items.get(k)
         item_out[str(k)] = [v.get('n') or str(k), v.get('g')] if v else (manual['items'].get(str(k)) or [str(k), None])[:2]
+        if str(k) in manual['items'] and manual['items'][str(k)][1]:   # our corrections win: NC says Epic, the game Heroic
+            item_out[str(k)][1] = manual['items'][str(k)][1]
 
     rates = {}
     for k, v in rates_raw.items():
