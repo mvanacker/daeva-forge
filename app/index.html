@@ -876,10 +876,11 @@ function evaluate(r){
   const s = successOf(r);
   const a = attemptCost(r, new Set());
   const c = r.combo ? r.combo.pct/100 : 0;
-  const base = sellPrice(r.p), up = r.combo ? sellPrice(r.combo.p) : null;
+  // guaranteed and transfer crafts make Bound gear: it can't be sold, so no revenue or profit
+  const bound = r.g || r.tr, base = bound ? null : sellPrice(r.p), up = r.combo && !bound ? sellPrice(r.combo.p) : null;
   const flags = [];
   if(base && base.kind === 'last') flags.push('stale');
-  if(r.combo && !up) flags.push('noup');
+  if(r.combo && !up && !bound) flags.push('noup');
   if(up && up.kind === 'last') flags.push('upstale');
   const cost = a.missing.length ? null : a.total;
   // Payout per success: the ordinary item, or the Combo upgrade (valued as the ordinary item if it has no price).
