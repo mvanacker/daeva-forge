@@ -38,11 +38,11 @@ SANE_SHARE = 0.5  # a server answering with fewer than half the prices of its la
 # Two pages, one app: the address picks the mode (app/index.html reads location.pathname)
 PAGES = {
     'single': {'file': 'index.html', 'path': '/', 'tagline': 'AION 2 crafting calculator',
-               'title': 'Daeva Forge: AION 2 Crafting Calculator with Market Prices (unofficial)',
+               'title': 'Daeva Forge: AION 2 Crafting Calculator with Market Prices',
                'description': "Free AION 2 crafting calculator: what any item really costs in Kina at your server's market prices, "
                               "with NC's success chances, Combo upgrades and the materials you already own."},
     'profit': {'file': 'profit.html', 'path': '/profit', 'tagline': 'AION 2 crafting for profit',
-               'title': 'AION 2 Crafting for Profit: Best Recipes per Server – Daeva Forge (unofficial)',
+               'title': 'Daeva Forge: AION 2 Crafting for Profit',
                'description': "Find the most profitable AION 2 crafts on your server: expected profit per attempt from current "
                               "market prices, NC's success chances, sale speeds and bad-luck risk. Free."},
 }
@@ -236,7 +236,7 @@ def item_pages(data):
         prof = PROF_LABEL.get(first['prof'], first['prof'])
         level = 'transfer crafting' if first.get('tr') else f'Lv {first["ml"]}'
         out[slug] = {'file': f'item/{slug}.html', 'path': f'/item/{slug}', 'name': nm, 'tagline': 'AION 2 crafting calculator',
-                     'title': f'{nm}: AION 2 Crafting Cost and Materials – Daeva Forge',
+                     'title': f'Daeva Forge: {nm}',
                      'description': f"What {'an' if nm[0] in 'AEIOU' else 'a'} {nm} costs to craft in AION 2 at your server's market prices: {prof} {level}, "
                                     'its materials, success chance and Combo, failed attempts included. Free calculator.',
                      'card': card, 'grade': grade, 'races': races,
@@ -284,7 +284,7 @@ def item_pages(data):
         uses = f'the {n} item{"s" if n != 1 else ""} crafted with it'
         out[slug] = {'file': f'item/{slug}.html', 'path': f'/item/{slug}', 'name': nm, 'tagline': 'AION 2 crafting calculator', 'mat': k,
                      'combo': name(src[0]['p']) if src else None,
-                     'title': f'{nm}: AION 2 {"Combo Recipe" if src else "Crafting Uses"} and Market Price – Daeva Forge',
+                     'title': f'Daeva Forge: {nm}',
                      'description': (f'How to get {nm} in AION 2: a {src[0]["combo"]["pct"]}% Combo when crafting {name(src[0]["p"])}. '
                                      f'Its market price in each region{", and " + uses if n else ""}. Free crafting calculator.' if src else
                                      f'What {nm} sells for on the AION 2 market in each region, where it comes from, and {uses}. Free crafting calculator.'),
@@ -319,14 +319,14 @@ def plain_head(p, image='/og.png'):
 GUIDES = {
     'guaranteed-dragon-lord-recipe': {
         'path': '/guide/guaranteed-dragon-lord-recipe',
-        'title': 'Guaranteed or Old Dragon Lord Recipe? AION 2 Crafting Costs Compared – Daeva Forge',
+        'title': 'Daeva Forge: Guaranteed or Old Dragon Lord Recipe?',
         'description': 'AION 2 since the Nov 4 patch: what the guaranteed and the old Star and True Dragon Lord recipes really cost, '
                        'failed attempts included, at each proficiency level, and which one gets you to item level 102 cheaper.'},
 }
 GUIDE_LINK = GUIDES['guaranteed-dragon-lord-recipe']['path']
 
 
-ABOUT = {'path': '/about', 'file': 'about.html', 'title': 'About Daeva Forge: Who Runs It, Data Sources and Privacy',
+ABOUT = {'path': '/about', 'file': 'about.html', 'title': 'Daeva Forge: About, Data Sources and Privacy',
          'description': 'Who runs Daeva Forge, the unofficial AION 2 crafting calculator, where its prices and success chances come from, '
                         'how it is funded, and what it does and does not record about visitors.'}
 
@@ -426,7 +426,7 @@ def items_page(items):
             'show=v=>{document.body.dataset.show=v;document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v))};'
             'let v=get("itemsFaction");if(v==null)v=sv?(String(sv)[1]==="1"?"Elyos":"Asmodian"):"";show(v);'
             'document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{show(b.dataset.v);set(b.dataset.v)}))})()</script>')
-    p = {'path': '/items', 'title': 'All AION 2 Craftable Items: Recipes and Crafting Costs – Daeva Forge',
+    p = {'path': '/items', 'title': 'Daeva Forge: All AION 2 Craftable Items',
          'description': f'Every craftable item in AION 2, {len(items)} in all, by profession: recipes, materials and what each costs to craft on your server. '
                         f'Plus {len(mats)} crafting materials with their market price.'}
     return p, wrap_page(body, plain_head(p))
