@@ -45,7 +45,8 @@ def main():
     data = json.load(open(ROOT / 'app' / 'data.json', encoding='utf8'))
     keys = sorted({int(k) % 1_000_000_000 for k in data['items']})
     cache = json.load(open(OUT, encoding='utf8')) if OUT.exists() else {}
-    todo = [k for k in keys if not {'m', 'c'} <= set(cache.get(str(k), {}))]   # new items, and any whose icon or text failed
+    cache = {k: v for k, v in cache.items() if not k.startswith('199') or int(k) in keys}   # stand-in ids (data/manual_recipes.json) that got a real one
+    todo = [k for k in keys if k // 1_000_000 != 199 and not {'m', 'c'} <= set(cache.get(str(k), {}))]   # new items, and any whose icon or text failed
     print(f'{len(keys)} items, {len(todo)} to fetch', flush=True)
     for n, k in enumerate(todo, 1):
         try:
@@ -75,7 +76,7 @@ def main():
                 continue
         v['m'] = name[:-5]
     for k, v in cache.items():   # name and grade too, so pages without data.json can show the tooltip
-        v['n'], v['g'] = data['items'].get(k) or data['items'].get(str(int(k) + 1_000_000_000))
+        v['n'], v['g'] = data['items'].get(k) or data['items'].get(str(int(k) + 1_000_000_000)) or (v.get('n') or k, v.get('g'))   # no recipe uses it any more: as it was
         v['g'] = v['g'] or 'Common'
     OUT.write_text(json.dumps(dict(sorted(cache.items())), ensure_ascii=False, separators=(',', ':')), encoding='utf8', newline='\n')
     print(f'done: {len(cache)} items, {sum(1 for v in cache.values() if v.get("d"))} with a description', flush=True)

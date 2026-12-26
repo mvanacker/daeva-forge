@@ -11,7 +11,7 @@ not committed, the site has hourly prices and weekly sale speeds of its own).
 aion2hub is the recipe source by default: .github/workflows/recipes.yml runs --refresh-recipes --offline once a day and
 commits, deploys and pings any change (recipe_diff.py). Its known gaps are patched here (transfer materials, Asvata logs,
 faction and Bound items, guaranteed twins). Manual recipes: data/manual_recipes.json holds recipes typed in from the game
-while aion2hub lacks them (Season 2 until 2026-12-17). They're merged in after aion2hub's: aion2hub wins wherever it has
+while aion2hub lacks them (Season 2 until 2026-12-17, the Dec 23 gear since 2026-12-26). They're merged in after aion2hub's: aion2hub wins wherever it has
 the same product for the same faction, the manual entry stays as the fallback, and any difference is printed as a
 CONFLICT line.
 
@@ -136,6 +136,26 @@ def fix_factions(recipes):
             rec['combo'] = dict(rec['combo'], p=swap(rec['combo']['p'], rec['race']))
 
 
+# Since Dec 23 2026 the game has a second Horned/Noble recipe, from a Demonic/Celestial piece with the same other materials
+# (step 5.5, item level 110, itself made from Splendent Ebony/Wise plus an untradeable Ancient Spirit drop). It never costs
+# less than going straight from Splendent Ebony/Wise, so only the direct one is kept: a second route in aion2hub's data
+# would show the item twice.
+def drop_second_route(recipes, names):
+    kept, seen = [], {}
+    for rec in recipes:
+        if rec.get('tr') == 6:
+            k = (rec['p'], rec['race'])
+            if any(re.match('(Celestial|Demonic) Dragon Lord', names.get(m, '')) for m, _ in rec['c']):
+                continue
+            if k in seen:
+                if sorted(map(tuple, seen[k]['c'])) != sorted(map(tuple, rec['c'])):
+                    print(f"CONFLICT {names.get(rec['p'])} ({rec['race']}): aion2hub has two different recipes, kept the first")
+                continue
+            seen[k] = rec
+        kept.append(rec)
+    recipes[:] = kept
+
+
 # Guaranteed Dragon Lord crafts (Nov 4 2026 patch): every ordinary True/Star Dragon Lord craft got a twin recipe with
 # the same materials and mastery level (the user, in-game, 2026-11-08) that always succeeds, never Combos and makes
 # Bound gear. aion2hub predates it, so it's added here (`g`; id offset by 1e9 to stay unique).
@@ -176,13 +196,21 @@ def main():
     manual = json.load(open(man_file, encoding='utf8')) if man_file.exists() else {'recipes': [], 'items': {}, 'vendor': {}}
     name_of = lambda k: (by_key.get(k) or items.get(k) or {}).get('n') or (manual['items'].get(str(k)) or [str(k)])[0]  # noqa: E731
     names = {**{int(k): v[0] for k, v in manual['items'].items()}, **{v['i']: v['n'] for v in items.values() if v.get('i') and v.get('n')}}
-    fix_factions(recipes); fix_bound(recipes, names)   # aion2hub's recipes as the game has them, before comparing
+    fix_factions(recipes); fix_bound(recipes, names); drop_second_route(recipes, names)   # aion2hub's recipes as the game has them, before comparing
+    # stand-in ids (199...) of manual items: use aion2hub's once it has an item of that name
+    hub_id = {v['n']: v['i'] for v in items.values() if v.get('i') and v.get('n')}
+    real = lambda k: hub_id.get((manual['items'].get(str(k)) or [''])[0], k) if k and k // 1_000_000 == 199 else k  # noqa: E731
+    for m in manual['recipes']:
+        m['p'], m['from'], m['c'] = real(m['p']), real(m.get('from')), [[real(k), q] for k, q in m['c']]
+    manual['items'].update({str(real(int(k))): v for k, v in list(manual['items'].items()) if k.startswith('199')})   # its grade goes along
     hub_has = {(r['p'], r['race']): r for r in recipes if not r.get('g')}
     like, man_recs = {}, []   # like: manual recipe id -> the aion2hub recipe whose success rates and EXP it shares (Fist -> Mace)
     for n, m in enumerate(manual['recipes']):
         c = ([[m['from'], 1]] if m.get('from') else []) + [list(x) for x in m['c']]
         if (m['p'], m['race']) in hub_has:   # aion2hub has it now: theirs wins, report any difference
             h = hub_has[(m['p'], m['race'])]
+            if m.get('tr') and h.get('tr') != m['tr']:   # a step add_transfer doesn't know: as seen in the game
+                h['tr'], h['c'] = m['tr'], c
             want = sorted((name_of(k), q) for k, q in c)
             got = sorted((name_of(k), q) for k, q in h['c'])
             mc = m['combo'] and (name_of(m['combo']['p']), m['combo']['pct'])
